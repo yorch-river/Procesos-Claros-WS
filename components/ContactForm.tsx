@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import CampoTieneErp from "@/components/CampoTieneErp";
@@ -147,9 +148,19 @@ export default function ContactForm() {
 
         <BotonEnviar />
 
-        <p className="text-center text-[13px] text-gris">
-          Tus datos están seguros y serán tratados con absoluta
-          confidencialidad.
+        {/* Sustituye a "tus datos están seguros y serán tratados con
+            absoluta confidencialidad": sonaba tranquilizador pero no decía
+            finalidad, plazo ni derechos, que es lo que hay que informar. */}
+        <p className="text-center text-[13px] leading-relaxed text-gris">
+          Al enviar, tus datos se usan solo para responderte. Puedes pedirme
+          que los elimine cuando quieras.{" "}
+          <Link
+            href="/privacidad"
+            className="underline underline-offset-4 hover:text-acento"
+          >
+            Cómo trato tus datos
+          </Link>
+          .
         </p>
       </form>
     </div>

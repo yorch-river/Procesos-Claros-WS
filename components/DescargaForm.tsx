@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { solicitarDescarga, type DescargaState } from "@/app/recursos/actions";
@@ -126,9 +127,18 @@ export default function DescargaForm({ recurso }: { recurso: Recurso }) {
 
         <BotonEnviar />
 
-        <p className="text-[13px] text-gris">
+        {/* Antes decía "tus datos no se comparten con nadie", lo que no era
+            exacto: el aviso de descarga pasa por Vercel y Resend. */}
+        <p className="text-[13px] leading-relaxed text-gris">
           Te escribiré solo si tengo algo útil que contarte sobre tu resultado.
-          Tus datos no se comparten con nadie.
+          No vendo ni cedo tus datos.{" "}
+          <Link
+            href="/privacidad"
+            className="underline underline-offset-4 hover:text-acento"
+          >
+            Cómo trato tus datos
+          </Link>
+          .
         </p>
       </form>
     </div>

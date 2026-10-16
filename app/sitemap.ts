@@ -21,6 +21,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: absoluteUrl("/recursos"), changeFrequency: "monthly", priority: 0.8 },
     { url: absoluteUrl("/sobre-mi"), changeFrequency: "yearly", priority: 0.7 },
     { url: absoluteUrl("/contacto"), changeFrequency: "yearly", priority: 0.7 },
+    { url: absoluteUrl("/privacidad"), changeFrequency: "yearly", priority: 0.3 },
   ];
 
   const paginas: MetadataRoute.Sitemap = rutas.map((pagina) => ({
