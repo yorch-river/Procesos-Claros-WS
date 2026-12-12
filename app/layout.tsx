@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, Schibsted_Grotesk } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
@@ -95,6 +96,9 @@ export default function RootLayout({
           </main>
           <Footer />
         </div>
+        {/* Visitas y páginas vistas, sin cookies: no requiere banner. Si se
+            cambia de herramienta, hay que actualizar /privacidad. */}
+        <Analytics />
       </body>
     </html>
   );

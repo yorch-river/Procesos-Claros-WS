@@ -1,4 +1,3 @@
-import Link from "next/link";
 import EncabezadoPagina from "@/components/EncabezadoPagina";
 import { pageMetadata } from "@/lib/seo";
 import { contenedor, rotulo, tituloSeccion } from "@/lib/estilos";
@@ -76,10 +75,10 @@ export default function PrivacidadPage() {
             <p className={`${rotulo} mb-5`}>02 / Qué recojo y para qué</p>
             <h2 className={`${tituloSeccion} mb-7`}>Tratamientos</h2>
             <p className={claseParrafo}>
-              El sitio no usa cookies de terceros, no tiene herramientas de
-              analítica ni de publicidad, y las tipografías se sirven desde
-              este mismo dominio. Los únicos datos personales que recojo son
-              los que escribes tú en estos formularios.
+              El sitio no usa cookies. Para saber cuántas personas lo visitan y
+              qué páginas leen, uso Vercel Web Analytics, que no usa cookies ni
+              guarda datos que te identifiquen. Los únicos datos personales que
+              recojo son los que escribes tú en estos formularios.
             </p>
             {tratamientos.map((t) => (
               <div key={t.id} className="mt-10 border-t-2 border-tinta pt-7">
@@ -116,95 +115,35 @@ export default function PrivacidadPage() {
               Encargados y transferencia internacional
             </h2>
             <p className={claseParrafo}>
-              No vendo ni cedo tus datos a terceros. Sí los procesan dos
-              proveedores que hacen funcionar el sitio y el correo. Ambos están
-              en Estados Unidos, de modo que tus datos salen de Chile: esa
-              transferencia es necesaria para prestarte el servicio que pediste
-              al enviar el formulario.
+              No vendo ni cedo tus datos a terceros. Sí los procesan los
+              proveedores que hacen funcionar el sitio y el correo:{" "}
+              {encargados.map((e) => e.nombre).join(" y ")}, en{" "}
+              {[...new Set(encargados.map((e) => e.pais))].join(" y ")}.
+              Como están fuera de Chile, tus datos salen del país para
+              prestarte el servicio que pediste.
             </p>
-            <ul className="border-t border-linea">
-              {encargados.map((e) => (
-                <li key={e.nombre} className="border-b border-linea py-6">
-                  <p className="mb-1 text-xl font-bold tracking-[-0.01em]">
-                    {e.nombre}
-                  </p>
-                  <p className="mb-2 text-lg text-tinta-suave">{e.rol}</p>
-                  <p className="font-mono text-[13px] text-gris">
-                    {e.pais} ·{" "}
-                    <a
-                      href={e.politica}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="underline underline-offset-4 hover:text-acento"
-                    >
-                      su política de privacidad
-                    </a>
-                  </p>
-                </li>
-              ))}
-            </ul>
           </section>
 
           <section className={claseSeccion} id="derechos">
             <p className={`${rotulo} mb-5`}>04 / Tus derechos</p>
-            <h2 className={`${tituloSeccion} mb-7`}>Qué puedes exigirme</h2>
+            <h2 className={`${tituloSeccion} mb-7`}>Qué puedes pedirme</h2>
             <p className={claseParrafo}>
-              La ley te reconoce estos derechos sobre tus datos. Para ejercer
-              cualquiera de ellos, escríbeme a{" "}
+              Tienes derecho de {derechos.slice(0, -1).join(", ").toLowerCase()}{" "}
+              y {derechos.at(-1)?.toLowerCase()} sobre tus datos. Para
+              ejercerlos, escríbeme a{" "}
               <a
                 href={`mailto:${responsable.email}`}
                 className="font-semibold underline underline-offset-4 hover:text-acento"
               >
                 {responsable.email}
               </a>
-              . No necesitas explicar por qué.
-            </p>
-            <ul className="border-t border-linea">
-              {derechos.map((d) => (
-                <li
-                  key={d.nombre}
-                  className="flex flex-wrap gap-x-6 gap-y-1 border-b border-linea py-4"
-                >
-                  <span className={`${rotulo} w-[190px] flex-none pt-1`}>
-                    {d.nombre}
-                  </span>
-                  <span className="min-w-0 flex-1 text-lg text-tinta-suave">
-                    {d.texto}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <p className={`${claseParrafo} mt-7`}>
-              Si consideras que no he respondido bien, puedes reclamar ante la
-              autoridad de protección de datos personales.
+              .
             </p>
           </section>
 
-          <section className={claseSeccion} id="seguridad">
-            <p className={`${rotulo} mb-5`}>05 / Seguridad y cambios</p>
-            <h2 className={`${tituloSeccion} mb-7`}>Un par de cosas más</h2>
-            <p className={claseParrafo}>
-              Los datos viajan cifrados y solo yo accedo a los correos que
-              generan los formularios. No los uso para perfilar ni para tomar
-              decisiones automatizadas sobre ti.
-            </p>
-            <p className={claseParrafo}>
-              Si cambio esta política, actualizaré la fecha de abajo. Los
-              cambios relevantes se aplican desde su publicación.
-            </p>
-            <p className="mt-10 border-t border-linea pt-6 font-mono text-[13px] text-gris">
-              Última actualización: {vigenciaPolitica}
-            </p>
-            <p className="mt-6">
-              <Link
-                href="/contacto"
-                className="font-semibold underline underline-offset-4 hover:text-acento"
-              >
-                ¿Tienes una duda sobre esto? Escríbeme{" "}
-                <span aria-hidden="true">→</span>
-              </Link>
-            </p>
-          </section>
+          <p className="mt-16 border-t border-linea pt-6 font-mono text-[13px] text-gris">
+            Última actualización: {vigenciaPolitica}
+          </p>
         </div>
       </div>
     </>
