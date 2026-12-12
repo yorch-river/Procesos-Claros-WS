@@ -74,53 +74,24 @@ export const tratamientos: Tratamiento[] = [
 
 export type Encargado = {
   nombre: string;
-  rol: string;
   pais: string;
-  politica: string;
 };
 
 /*
- * Terceros que acceden a los datos por prestar un servicio. Declararlos es
- * obligatorio, y además corrige una afirmación que el sitio hacía antes
- * ("tus datos no se comparten con nadie"), que no era exacta.
+ * Terceros que acceden a los datos por prestar un servicio: Vercel aloja el
+ * sitio, procesa los formularios y mide las visitas; Resend envía los avisos
+ * por correo. Declararlos es obligatorio.
  */
 export const encargados: Encargado[] = [
-  {
-    nombre: "Vercel Inc.",
-    rol: "Alojamiento del sitio y procesamiento del envío de los formularios.",
-    pais: "Estados Unidos",
-    politica: "https://vercel.com/legal/privacy-policy",
-  },
-  {
-    nombre: "Resend (Plus Five Five, Inc.)",
-    rol: "Envío de los avisos por correo electrónico que generan los formularios.",
-    pais: "Estados Unidos",
-    politica: "https://resend.com/legal/privacy-policy",
-  },
+  { nombre: "Vercel Inc.", pais: "Estados Unidos" },
+  { nombre: "Resend (Plus Five Five, Inc.)", pais: "Estados Unidos" },
 ];
 
 /** Los cinco derechos que la ley reconoce al titular de los datos. */
 export const derechos = [
-  {
-    nombre: "Acceso",
-    texto:
-      "Saber si trato datos tuyos, cuáles son y obtener una copia de ellos.",
-  },
-  {
-    nombre: "Rectificación",
-    texto: "Corregir o completar tus datos si están erróneos o desactualizados.",
-  },
-  {
-    nombre: "Supresión",
-    texto: "Pedir que elimine tus datos, en los casos que la ley contempla.",
-  },
-  {
-    nombre: "Oposición",
-    texto: "Pedir que deje de tratar tus datos para una finalidad determinada.",
-  },
-  {
-    nombre: "Portabilidad",
-    texto:
-      "Recibir tus datos en un formato estructurado, o que se los entregue a otro responsable.",
-  },
+  "Acceso",
+  "Rectificación",
+  "Supresión",
+  "Oposición",
+  "Portabilidad",
 ];
