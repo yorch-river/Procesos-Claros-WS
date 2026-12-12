@@ -1,0 +1,3497 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Demo · Mapa operativo de una distribuidora ficticia · Procesos Claros</title>
+<meta name="robots" content="noindex, follow" />
+<link rel="canonical" href="https://www.procesosclaros.cl/mapa-operativo" />
+<style>
+:root {
+  --bg: #f6f7f7; --surface: #ffffff; --surface-alt: #fbfcfc;
+  --border: #dde2e3; --border-strong: #c5ced0;
+  --text: #1d2426; --muted: #64707a;
+  --accent: #0E5A66; --accent-strong: #0A444D; --accent-soft: #E2EFF1;
+  --amber: #A3366F; --amber-soft: #F8EAF2;
+  --doc: #3D5A99; --doc-soft: #EDF1F8;
+  --error: #c0392b; --error-soft: #fbeceb;
+  --ok: #2f7d4f; --ok-soft: #e8f5ee;
+  --purple: #6b46c1; --purple-soft: #f3ebff;
+  --info: #2563eb; --info-soft: #ebf4ff;
+  --shadow-sm: 0 1px 2px rgba(29,36,38,0.06);
+  --shadow-md: 0 4px 12px rgba(29,36,38,0.10);
+  --shadow-lg: 0 12px 32px rgba(29,36,38,0.20);
+  --radius: 8px;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--text);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; height: 100dvh; background: var(--bg); overflow: hidden; overscroll-behavior: none; font-size: 13.5px; }
+body { display: flex; flex-direction: column; }
+
+/* TOPBAR */
+.topbar { min-height: 56px; flex-shrink: 0; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; padding: 6px 16px; z-index: 30; }
+.mobile-icon-btn { display: none; align-items: center; justify-content: center; gap: 5px; height: 34px; min-width: 34px; padding: 0 9px; border: 1px solid var(--border-strong); border-radius: 7px; background: var(--surface); color: var(--accent-strong); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; flex-shrink: 0; position: relative; }
+.mobile-icon-btn:hover { background: var(--accent-soft); border-color: var(--accent); }
+.mobile-icon-btn.has-badge::after { content: ""; position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--amber); }
+
+.brand-wrap { display: flex; flex-direction: column; min-width: 210px; max-width: 340px; }
+.brand { font-weight: 700; font-size: 15px; color: var(--accent-strong); display: flex; align-items: center; gap: 8px; cursor: pointer; min-width: 0; }
+.brand #brand-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand-badge { font-size: 10.5px; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 2px 7px; border-radius: 999px; flex-shrink: 0; }
+.breadcrumb { font-size: 11.5px; color: var(--muted); display: flex; align-items: center; gap: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+.breadcrumb button { background: none; border: none; padding: 0; font: inherit; color: var(--muted); cursor: pointer; }
+.breadcrumb button:hover { color: var(--accent); text-decoration: underline; }
+.breadcrumb .sep { color: #b0b9be; }
+.breadcrumb .current { color: var(--text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+
+.search-wrap { position: relative; flex: 1; max-width: 420px; min-width: 180px; }
+.search-input { width: 100%; height: 34px; padding: 0 58px 0 32px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); font: inherit; font-size: 13px; color: var(--text); }
+.search-input:focus { outline: none; border-color: var(--accent); background: var(--surface); box-shadow: 0 0 0 3px var(--accent-soft); }
+.search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; font-size: 13px; }
+.search-kbd { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-size: 10.5px; color: var(--muted); background: var(--surface); border: 1px solid var(--border); padding: 1px 5px; border-radius: 4px; pointer-events: none; }
+.search-dropdown { position: absolute; top: 40px; left: 0; right: 0; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); box-shadow: var(--shadow-md); max-height: 60vh; overflow-y: auto; z-index: 95; display: none; }
+.search-dropdown.open { display: block; }
+.search-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; cursor: pointer; border-bottom: 1px solid #f1f3f4; }
+.search-item:hover { background: var(--accent-soft); }
+.search-item-title { font-weight: 600; font-size: 13px; }
+.search-item-sub { font-size: 11.5px; color: var(--muted); }
+.search-empty { padding: 16px; text-align: center; color: var(--muted); font-size: 12.5px; }
+
+.topbar-right { display: flex; align-items: center; gap: 8px; margin-left: auto; flex-shrink: 0; }
+.segmented { display: inline-flex; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 2px; }
+.segmented button { border: none; background: transparent; padding: 5px 11px; border-radius: 6px; font: inherit; font-size: 12.5px; font-weight: 500; color: var(--muted); cursor: pointer; white-space: nowrap; }
+.segmented button.active { background: var(--accent); color: #fff; font-weight: 600; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--accent); background: var(--accent); color: #fff; padding: 6px 12px; border-radius: 7px; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.btn:hover { background: var(--accent-strong); }
+.btn.ghost { background: var(--surface); color: var(--accent); border-color: var(--border-strong); }
+.btn.ghost:hover { background: var(--accent-soft); border-color: var(--accent); }
+.btn.ghost.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn.small { padding: 4px 9px; font-size: 12px; font-weight: 500; }
+.btn.wide { width: 100%; }
+
+/* WORKSPACE */
+.workspace { flex: 1; display: flex; min-height: 0; overflow: hidden; position: relative; }
+.drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(29,36,38,0.42); z-index: 70; backdrop-filter: blur(1px); }
+.drawer-backdrop.open { display: block; }
+.drawer-hdr { display: none; align-items: center; justify-content: space-between; padding: 11px 14px; border-bottom: 1px solid var(--border); background: var(--surface-alt); flex-shrink: 0; }
+.drawer-hdr-title { font-size: 13px; font-weight: 700; color: var(--accent-strong); }
+.drawer-close { width: 30px; height: 30px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.drawer-close:hover { background: var(--bg); color: var(--text); }
+
+.sidebar { width: 265px; flex-shrink: 0; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; }
+.sidebar-tabs { display: flex; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.sidebar-tab { flex: 1; background: none; border: none; padding: 10px 8px; font: inherit; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; }
+.sidebar-tab.active { color: var(--accent-strong); border-bottom-color: var(--accent); }
+.sidebar-scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px 8px; }
+.nav-section-title { font-size: 10.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); padding: 10px 8px 4px; }
+.nav-item { display: flex; align-items: center; gap: 7px; width: 100%; text-align: left; background: none; border: none; padding: 8px 9px; border-radius: 6px; font: inherit; font-size: 12.5px; color: var(--text); cursor: pointer; margin-bottom: 2px; }
+.nav-item:hover { background: var(--bg); }
+.nav-item.active { background: var(--accent); color: #fff; font-weight: 600; }
+.nav-item.sub { padding-left: 24px; font-size: 12px; color: #364147; }
+.nav-item.sub.active { color: #fff; }
+.nav-item .label { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nav-item .count-pill { font-size: 10.5px; padding: 1px 6px; border-radius: 999px; background: var(--bg); color: var(--muted); font-weight: 600; }
+.nav-item.active .count-pill { background: rgba(255,255,255,0.22); color: #fff; }
+.status-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.dot-vigente { background: var(--ok); } .dot-brecha { background: var(--amber); } .dot-transitorio { background: var(--error); } .dot-impl { background: var(--purple); } .dot-diseno { background: var(--muted); }
+.sidebar-footer { border-top: 1px solid var(--border); padding: 10px; background: var(--surface-alt); flex-shrink: 0; }
+.sidebar-footer-title { font-size: 10.5px; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; padding-left: 4px; }
+.quick-data-btn { display: flex; align-items: center; justify-content: space-between; width: 100%; background: none; border: none; padding: 6px 6px; border-radius: 5px; font: inherit; font-size: 12px; color: var(--text); cursor: pointer; text-align: left; }
+.quick-data-btn:hover { background: var(--amber-soft); color: var(--amber); }
+.quick-data-btn .tag-mini { font-size: 10.5px; color: var(--muted); }
+
+/* CENTER */
+.center-area { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; background: var(--bg); }
+.canvas-toolbar { min-height: 44px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 14px; flex-wrap: wrap; }
+.toolbar-left, .toolbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.return-pill { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 6px; background: var(--amber-soft); border: 1px solid #E3B5CD; color: #7E2855; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.subflow-pills { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+.subflow-pill { border: 1px solid var(--border); background: var(--bg); color: var(--text); padding: 4px 10px; border-radius: 999px; font-size: 11.5px; cursor: pointer; white-space: nowrap; }
+.subflow-pill.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-strong); font-weight: 600; }
+.select-ctrl { height: 30px; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--surface); padding: 0 8px; font: inherit; font-size: 12px; cursor: pointer; max-width: 190px; }
+.toggle-label { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); cursor: pointer; user-select: none; white-space: nowrap; }
+.zoom-group { display: inline-flex; align-items: center; border: 1px solid var(--border-strong); border-radius: 6px; overflow: hidden; background: var(--surface); flex-shrink: 0; }
+.zoom-group button { border: none; background: transparent; padding: 5px 9px; font: inherit; font-size: 12px; cursor: pointer; }
+.zoom-group button:hover { background: var(--bg); }
+.zoom-group span { font-size: 11.5px; color: var(--muted); padding: 0 5px; border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
+.stage { flex: 1; position: relative; overflow: hidden; min-height: 0; }
+.stage-scroll { width: 100%; height: 100%; overflow: auto; -webkit-overflow-scrolling: touch; padding: 22px 26px; }
+
+/* NIVEL 0 */
+.n0-container { max-width: 960px; margin: 0 auto; }
+.n0-header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
+.n0-title { font-size: 18px; font-weight: 700; margin: 0; }
+.n0-sub { font-size: 12.5px; color: var(--muted); }
+.n0-board { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px; overflow: hidden; box-shadow: var(--shadow-sm); }
+.n0-band { display: flex; border-bottom: 1px solid var(--border); }
+.n0-band:last-child { border-bottom: none; }
+.n0-band-label { width: 40px; flex-shrink: 0; background: var(--surface-alt); border-right: 1px solid var(--border); display: flex; align-items: center; justify-content: center; writing-mode: vertical-rl; transform: rotate(180deg); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: var(--accent-strong); padding: 14px 0; }
+.n0-band-body { flex: 1; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.n0-row { display: flex; align-items: stretch; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.n0-card { position: relative; background: var(--surface); border: 1.5px solid var(--border-strong); border-radius: 9px; padding: 14px 14px 12px; min-width: 170px; max-width: 240px; flex: 1; cursor: pointer; text-align: center; transition: border-color .15s, box-shadow .15s; }
+.n0-card:hover { border-color: var(--accent); box-shadow: var(--shadow-sm); }
+.n0-card.selected { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); background: #f8fbfc; }
+.n0-card.dimmed { opacity: 0.55; border-style: dashed; background: #fafbfb; }
+.n0-card-code { font-size: 11px; font-weight: 700; color: var(--accent); margin-bottom: 3px; }
+.n0-card-name { font-size: 13px; font-weight: 600; line-height: 1.3; }
+.n0-card-pill { position: absolute; top: -10px; right: 10px; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--accent); color: #fff; }
+.n0-card.dimmed .n0-card-pill { background: var(--muted); }
+.n0-transversal { max-width: none; width: 100%; background: #f4f9fa; border-color: var(--accent); }
+.n0-flow-hint { display: flex; justify-content: center; gap: 14px 20px; flex-wrap: wrap; margin-top: 12px; font-size: 11.5px; color: var(--muted); }
+
+/* INTERACTIVE CANVAS (BPMN + RED SISTÉMICA) */
+.bpmn-viewport, .net-viewport { width: 100%; height: 100%; position: relative; overflow: hidden; cursor: grab; touch-action: none; user-select: none; background: #fff; background-image: radial-gradient(#e5e9eb 1px, transparent 1px); background-size: 20px 20px; }
+.bpmn-viewport.panning, .net-viewport.panning { cursor: grabbing; }
+.bpmn-svg, .net-svg { width: 100%; height: 100%; display: block; touch-action: none; }
+.bpmn-node { cursor: pointer; transition: opacity .2s; }
+.bpmn-node.faded { opacity: 0.2; }
+.bpmn-edge.faded { opacity: 0.15; }
+.bpmn-legend { position: absolute; bottom: 12px; left: 12px; right: 12px; width: fit-content; max-width: calc(100% - 24px); background: rgba(255,255,255,0.95); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; display: flex; gap: 8px 12px; flex-wrap: wrap; font-size: 11px; color: var(--muted); pointer-events: none; box-shadow: var(--shadow-sm); }
+.legend-item { display: inline-flex; align-items: center; gap: 5px; }
+.legend-swatch { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; display: inline-block; }
+.legend-line { width: 16px; height: 0; border-top: 2px solid currentColor; display: inline-block; }
+.touch-hint { display: none; position: absolute; top: 10px; right: 10px; background: rgba(10,68,77,0.88); color: #fff; font-size: 11px; padding: 4px 9px; border-radius: 999px; pointer-events: none; z-index: 5; }
+
+/* RED SISTÉMICA NODES & EDGES */
+.net-node { cursor: pointer; transition: opacity .18s ease; }
+.net-node.dragging { cursor: grabbing; }
+.net-node.dimmed { opacity: 0.16; }
+.net-edge { transition: opacity .18s ease; pointer-events: none; }
+.net-edge.dimmed { opacity: 0.06; }
+.net-edge-label { pointer-events: none; }
+.net-focus-pill { position: absolute; top: 12px; left: 12px; background: rgba(255,255,255,0.96); border: 1.5px solid var(--accent); border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 600; color: var(--accent-strong); display: inline-flex; align-items: center; gap: 8px; box-shadow: var(--shadow-sm); z-index: 15; max-width: calc(100% - 24px); }
+.net-focus-pill button { border: none; background: var(--accent-soft); color: var(--accent-strong); border-radius: 999px; width: 20px; height: 20px; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+.net-focus-pill button:hover { background: var(--accent); color: #fff; }
+
+/* MOBILE QUICK BAR FOR SELECTED NODE */
+.mobile-node-bar { display: none; position: absolute; left: 10px; right: 10px; bottom: 10px; background: var(--surface); border: 1.5px solid var(--accent); border-radius: 10px; padding: 10px 12px; box-shadow: var(--shadow-lg); z-index: 20; align-items: center; gap: 10px; }
+.mobile-node-bar.visible { display: flex; }
+.mobile-node-info { flex: 1; min-width: 0; }
+.mobile-node-title { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 6px; }
+.mobile-node-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+.mobile-node-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+/* IMPACT 3 COLUMNS & CRUD */
+.impact-wrap { max-width: 1000px; margin: 0 auto; }
+.impact-title { font-size: 18px; font-weight: 700; margin: 0 0 16px; }
+.impact-grid { display: grid; grid-template-columns: 1fr 240px 1fr; gap: 20px; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; min-height: 380px; }
+.impact-col { display: flex; flex-direction: column; gap: 12px; }
+.impact-col-hdr { text-align: center; font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+.impact-focus { background: var(--accent-strong); color: #fff; border-radius: 12px; padding: 22px 16px; text-align: center; box-shadow: 0 0 0 4px var(--accent-soft); }
+.impact-focus-name { font-size: 16px; font-weight: 700; margin: 6px 0 4px; }
+.impact-card { background: var(--surface-alt); border: 1.5px solid var(--border-strong); border-radius: 9px; padding: 10px 12px; cursor: pointer; }
+.impact-card:hover { border-color: var(--accent); background: var(--surface); }
+.impact-card-title { font-weight: 700; font-size: 13px; }
+.impact-card-rel { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.rel-chip { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 999px; }
+.rel-chip.data { background: var(--amber-soft); color: var(--amber); border: 1px dashed var(--amber); }
+.rel-chip.event { background: var(--purple-soft); color: var(--purple); border: 1px solid var(--purple); }
+
+.crud-wrap { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+.crud-hero { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; display: flex; align-items: flex-start; gap: 14px; }
+.crud-icon { width: 44px; height: 44px; border-radius: 10px; background: var(--purple-soft); color: var(--purple); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+.crud-icon.data { background: var(--amber-soft); color: var(--amber); }
+.crud-title { font-size: 18px; font-weight: 700; margin: 0 0 4px; }
+.crud-id-pill { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--amber); color: #fff; margin-bottom: 6px; }
+.crud-id-pill.event { background: var(--purple); }
+.crud-desc { margin: 0; font-size: 13px; color: var(--muted); }
+.crud-table-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.crud-table-hdr { padding: 13px 18px; border-bottom: 1px solid var(--border); font-weight: 700; font-size: 14px; }
+.table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.crud-table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 560px; }
+.crud-table th { text-align: left; padding: 9px 14px; background: var(--surface-alt); color: var(--muted); font-size: 11.5px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.crud-table td { padding: 10px 14px; border-bottom: 1px solid #f0f2f3; }
+.op-pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.op-Crea { background: var(--ok-soft); color: var(--ok); } .op-Escribe { background: var(--amber-soft); color: var(--amber); } .op-Lee { background: var(--info-soft); color: var(--info); } .op-Emite { background: var(--accent-soft); color: var(--accent-strong); } .op-Escucha { background: var(--purple-soft); color: var(--purple); }
+.link-btn { background: none; border: none; padding: 0; font: inherit; font-weight: 600; color: var(--accent); cursor: pointer; white-space: nowrap; }
+.link-btn:hover { text-decoration: underline; }
+
+/* INSPECTOR & MODALS */
+.inspector { width: 330px; flex-shrink: 0; background: var(--surface); border-left: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; }
+.insp-scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.insp-footer { padding: 12px 16px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; background: var(--surface-alt); flex-shrink: 0; }
+.insp-title { font-size: 16px; font-weight: 700; margin: 0; line-height: 1.25; }
+.insp-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+.insp-card { border: 1px solid var(--border); border-radius: 8px; padding: 11px 12px; background: var(--surface-alt); }
+.insp-card-title { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.insp-quote { font-size: 12.5px; line-height: 1.45; border-left: 3px solid var(--accent); padding-left: 9px; }
+.insp-source { display: inline-block; margin-top: 6px; font-size: 11px; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 1px 6px; border-radius: 4px; }
+.badge-status { display: inline-flex; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; margin-top: 6px; }
+.st-Vigente { background: var(--ok-soft); color: var(--ok); } .st-Brecha { background: var(--amber-soft); color: var(--amber); } .st-Transitorio { background: var(--error-soft); color: var(--error); } .st-Impl { background: var(--purple-soft); color: var(--purple); } .st-Diseno { background: #edf0f2; color: #4a5560; border: 1px dashed #9aa5ad; }
+.chip-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip-btn { border: none; border-radius: 999px; padding: 5px 10px; font: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+.chip-data { background: var(--amber-soft); color: var(--amber); } .chip-event { background: var(--purple-soft); color: var(--purple); }
+.jump-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 8px 10px; margin-bottom: 6px; cursor: pointer; text-align: left; font: inherit; }
+.jump-row:last-child { margin-bottom: 0; }
+.jump-row:hover { border-color: var(--accent); background: var(--accent-soft); }
+.jump-row-title { font-weight: 600; font-size: 12.5px; }
+.jump-row-sub { font-size: 11px; color: var(--muted); }
+.metric-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.metric-trio { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.metric-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 10px 8px; text-align: center; }
+.metric-val { font-size: 20px; font-weight: 700; color: var(--accent-strong); }
+.metric-lbl { font-size: 11px; color: var(--muted); }
+.q-list { margin: 0; padding-left: 16px; font-size: 12px; line-height: 1.45; }
+.layer-list { display: flex; flex-direction: column; gap: 7px; }
+.layer-row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--text); cursor: pointer; user-select: none; }
+.layer-row-left { display: inline-flex; align-items: center; gap: 7px; }
+.layer-count { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+.modal-backdrop { position: fixed; inset: 0; background: rgba(29,36,38,0.45); display: none; align-items: center; justify-content: center; z-index: 100; padding: 14px; }
+.modal-backdrop.open { display: flex; }
+.modal { background: var(--surface); border-radius: 12px; width: 100%; max-width: 720px; max-height: 88dvh; display: flex; flex-direction: column; overflow: hidden; }
+.modal-hdr { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.modal-hdr h3 { margin: 0; font-size: 15px; color: var(--accent-strong); }
+.modal-close { background: none; border: none; font-size: 22px; cursor: pointer; color: var(--muted); padding: 0 4px; }
+.modal-body { padding: 16px 18px; overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1; line-height: 1.5; }
+.modal-ftr { padding: 12px 18px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; background: var(--surface-alt); }
+.form-field { margin-bottom: 12px; }
+.form-field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+.form-field input, .form-field textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: 6px; font: inherit; }
+.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--accent-strong); color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 12.5px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 120; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
+.toast.show { opacity: 1; }
+
+/* === TABLET & MOBILE DRAWERS (<= 1024px) === */
+@media (max-width: 1024px) {
+  .topbar { padding: 8px 12px; gap: 8px; flex-wrap: wrap; }
+  .mobile-icon-btn { display: inline-flex; }
+  .brand-wrap { min-width: 0; flex: 1; max-width: none; }
+  .brand { font-size: 14px; }
+  .search-kbd { display: none; }
+  .search-input { padding-right: 12px; }
+  .drawer-hdr { display: flex; }
+
+  .sidebar, .inspector {
+    position: fixed; top: 0; bottom: 0; height: 100dvh; z-index: 80;
+    box-shadow: var(--shadow-lg);
+    transition: transform 0.24s cubic-bezier(.2,.8,.2,1);
+    max-width: 88vw;
+  }
+  .sidebar { left: 0; width: 290px; transform: translateX(-108%); border-right: 1px solid var(--border-strong); }
+  .sidebar.open { transform: translateX(0); }
+  .inspector { right: 0; width: 340px; transform: translateX(108%); border-left: 1px solid var(--border-strong); }
+  .inspector.open { transform: translateX(0); }
+
+  .touch-hint { display: inline-block; }
+  .bpmn-legend.shifted { bottom: 76px; }
+  .impact-grid { grid-template-columns: 1fr; padding: 16px; gap: 14px; min-height: auto; }
+}
+
+/* === MOBILE PHONES (<= 680px) === */
+@media (max-width: 680px) {
+  .topbar { padding: 7px 10px; gap: 6px; }
+  .brand-badge { display: none; }
+  .brand { font-size: 13.5px; }
+  .breadcrumb { font-size: 11px; }
+
+  .search-wrap { display: none; order: 10; flex: 1 0 100%; max-width: none; margin-top: 2px; }
+  .search-wrap.mobile-open { display: block; }
+  #btn-toggle-search { display: inline-flex; }
+
+  .topbar-right { order: 9; width: 100%; margin-left: 0; justify-content: space-between; gap: 6px; padding-top: 4px; border-top: 1px solid #eef1f2; }
+  .segmented { flex: 1; }
+  .segmented button { flex: 1; padding: 5px 6px; font-size: 11.5px; text-align: center; }
+  #btn-global-map { padding: 5px 9px; font-size: 11.5px; }
+  .mobile-btn-label { display: none; }
+
+  .canvas-toolbar { padding: 6px 10px; gap: 6px; }
+  .toolbar-left, .toolbar-right { width: 100%; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; scrollbar-width: none; }
+  .toolbar-left::-webkit-scrollbar, .toolbar-right::-webkit-scrollbar { display: none; }
+  .toolbar-left:empty { display: none; }
+  .select-ctrl { max-width: 155px; flex-shrink: 0; }
+
+  .stage-scroll { padding: 14px 12px; }
+  .n0-title, .impact-title, .crud-title { font-size: 16px; }
+  .n0-band { flex-direction: column; }
+  .n0-band-label {
+    width: 100%; writing-mode: horizontal-tb; transform: none;
+    padding: 7px 12px; border-right: none; border-bottom: 1px solid var(--border);
+    justify-content: flex-start; font-size: 10.5px;
+  }
+  .n0-band-body { padding: 14px 12px; gap: 12px; }
+  .n0-card { min-width: 0; max-width: none; flex: 1 1 100%; text-align: left; padding: 12px 14px; }
+  .n0-flow-hint { flex-direction: column; align-items: flex-start; gap: 6px; }
+
+  .crud-hero { flex-direction: column; padding: 14px; gap: 10px; }
+  .bpmn-legend { font-size: 10px; padding: 5px 8px; gap: 6px 10px; }
+  .touch-hint { font-size: 10px; top: 8px; right: 8px; }
+  .mobile-node-bar { flex-wrap: wrap; gap: 8px; }
+  .mobile-node-actions { width: 100%; justify-content: flex-end; }
+  .net-focus-pill { display: none; }
+}
+@media (min-width: 681px) {
+  #btn-toggle-search { display: none !important; }
+}
+svg.ic { flex-shrink: 0; vertical-align: -2px; }
+.search-icon { display: flex; font-size: 0; }
+.rel-chip { display: inline-flex; align-items: center; gap: 4px; }
+.demo-bar { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 16px; background: #0B0D0F; color: #E6E8EA; font-size: 12.5px; }
+.demo-bar a { color: #7FC4CC; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.demo-bar a:hover { text-decoration: underline; }
+@media (max-width: 680px) { .demo-bar { padding: 6px 10px; font-size: 11.5px; } .demo-bar .demo-long { display: none; } }
+</style>
+</head>
+<body>
+<div class="demo-bar"><span><strong>Demo:</strong> Distribuidora Andina es una empresa ficticia<span class="demo-long">. Los datos son de ejemplo.</span></span><a href="/mapa-operativo">← Volver a Procesos Claros</a></div>
+<header class="topbar">
+  <button class="mobile-icon-btn" id="btn-toggle-sidebar" aria-label="Abrir menú de procesos" title="Procesos y Catálogos"><svg class="ic" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg></button>
+  <div class="brand-wrap">
+    <div class="brand" id="brand-home">
+      <span id="brand-title">Portal de Procesos</span>
+      <span class="brand-badge" id="brand-badge">Demo v1</span>
+    </div>
+    <nav class="breadcrumb" id="breadcrumb"></nav>
+  </div>
+  <button class="mobile-icon-btn" id="btn-toggle-search" aria-label="Buscar" title="Buscar"><svg class="ic" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg></button>
+  <button class="mobile-icon-btn" id="btn-toggle-inspector" aria-label="Abrir ficha de detalle" title="Ficha e Inspector"><svg class="ic" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.2v4M8 4.8v.1"/></svg><span class="mobile-btn-label"> Ficha</span></button>
+  <div class="search-wrap" id="search-wrap">
+    <span class="search-icon"><svg class="ic" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg></span>
+    <input type="text" id="global-search" class="search-input" placeholder="Buscar proceso, tarea, sistema, dato o rol..." autocomplete="off" />
+    <span class="search-kbd">Ctrl+K</span>
+    <div class="search-dropdown" id="search-dropdown"></div>
+  </div>
+  <div class="topbar-right">
+    <div class="segmented" id="view-selector" style="display:none;">
+      <button data-view="conceptual">Conceptual</button>
+      <button data-view="funcional" class="active">Funcional</button>
+      <button data-view="tecnica">Técnica</button>
+    </div>
+    <button class="btn ghost" id="btn-global-map">Mapa Global</button>
+  </div>
+</header>
+
+<div class="workspace">
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="drawer-hdr">
+      <span class="drawer-hdr-title">Explorador</span>
+      <button class="drawer-close" id="btn-close-sidebar" aria-label="Cerrar menú">&times;</button>
+    </div>
+    <div class="sidebar-tabs">
+      <button class="sidebar-tab active" data-stab="procesos">Procesos</button>
+      <button class="sidebar-tab" data-stab="catalogos">Catálogos</button>
+    </div>
+    <div class="sidebar-scroll" id="sidebar-content"></div>
+    <div class="sidebar-footer">
+      <div class="sidebar-footer-title">Datos clave</div>
+      <div id="quick-data-list"></div>
+    </div>
+  </aside>
+
+  <main class="center-area">
+    <div class="canvas-toolbar" id="canvas-toolbar" style="display:none;">
+      <div class="toolbar-left" id="toolbar-left"></div>
+      <div class="toolbar-right" id="toolbar-right"></div>
+    </div>
+    <div class="stage" id="stage"></div>
+  </main>
+
+  <aside class="inspector" id="inspector">
+    <div class="drawer-hdr">
+      <span class="drawer-hdr-title">Ficha e Inspector</span>
+      <button class="drawer-close" id="btn-close-inspector" aria-label="Cerrar ficha">&times;</button>
+    </div>
+    <div class="insp-scroll" id="inspector-body"></div>
+    <div class="insp-footer" id="inspector-footer"></div>
+  </aside>
+</div>
+
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal">
+    <div class="modal-hdr"><h3 id="modal-title">Detalle</h3><button class="modal-close" id="modal-close">&times;</button></div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-ftr" id="modal-ftr"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const ICON = {"data":"<svg class=\"ic\" width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><ellipse cx=\"8\" cy=\"3.8\" rx=\"5\" ry=\"1.8\"/><path d=\"M3 3.8v8.4c0 1 2.2 1.8 5 1.8s5-.8 5-1.8V3.8M3 8c0 1 2.2 1.8 5 1.8s5-.8 5-1.8\"/></svg>","doc":"<svg class=\"ic\" width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 1.8h5.2L12 4.6v9.6H4z\"/><path d=\"M9 1.8v3h3M6 8h4M6 10.8h4\"/></svg>","event":"<svg class=\"ic\" width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 1.5 3.5 9H8l-1 5.5L12.5 7H8z\"/></svg>","map":"<svg class=\"ic\" width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M1.8 3.5 6 2l4 1.5 4.2-1.5v10.5L10 14l-4-1.5-4.2 1.5zM6 2v10.5M10 3.5V14\"/></svg>","net":"<svg class=\"ic\" width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"3\" r=\"1.8\"/><circle cx=\"3\" cy=\"12\" r=\"1.8\"/><circle cx=\"13\" cy=\"12\" r=\"1.8\"/><path d=\"M7 4.5 4 10.4M9 4.5l3 5.9M4.8 12h6.4\"/></svg>","macro":"<svg class=\"ic\" width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"2.5\" y=\"2.5\" width=\"11\" height=\"11\" rx=\"2\" transform=\"rotate(45 8 8)\"/></svg>"};
+// === INICIO PORTAL_DATA ===
+const PORTAL_DATA = {
+  "meta": {
+    "brand": "Portal de Procesos · Distribuidora Andina B2B",
+    "badge": "Demo Pyme v1",
+    "subtitle": "Foto operativa Distribuidora B2B · 4 macroprocesos levantados · 2 sin formalizar",
+    "quickDataIds": [
+      "DS_INVENTARIO",
+      "DOC_PEDIDO",
+      "DOC_FACTURA",
+      "DS_CUENTAS_COBRAR"
+    ],
+    "defaultMacro": "M02",
+    "defaultImpact": "P1.3",
+    "flowHints": [
+      "M02 Venta a Cobro → M03 Compras (vía Alerta de Stock Crítico e Inventario)",
+      "M02 Venta a Cobro → M04 Postventa (vía Incidencias de Entrega y Factura DTE)",
+      "M02 / M03 / M04 → M05 Finanzas (vía Facturas, Cartera y Órdenes de Compra)"
+    ]
+  },
+  "macroprocesses": [
+    {
+      "id": "M01",
+      "level": "ESTRATÉGICOS",
+      "name": "Planificación Comercial y Control de Gestión",
+      "active": false,
+      "badge": "Sin formalizar",
+      "diagrams": [],
+      "desc": "Opera de forma informal (ad-hoc): la política de precios, el seguimiento de márgenes y las metas comerciales se gestionan en planillas aisladas y reuniones reactivas, sin cadencia estándar ni indicadores consolidados. Requiere levantamiento y formalización."
+    },
+    {
+      "id": "M02",
+      "level": "CORE",
+      "name": "Ciclo Venta a Cobro (Order-to-Cash)",
+      "active": true,
+      "transversal": true,
+      "badge": "1 proceso · 3 subprocesos",
+      "diagrams": [
+        "P1",
+        "P1.1",
+        "P1.2",
+        "P1.3"
+      ],
+      "desc": "Proceso troncal de la distribuidora: desde la cotización y toma de pedido B2B hasta la preparación en bodega, despacho con guía, facturación electrónica y cobranza."
+    },
+    {
+      "id": "M03",
+      "level": "CORE",
+      "name": "Abastecimiento y Compras (Procure-to-Pay)",
+      "active": true,
+      "badge": "1 proceso",
+      "diagrams": [
+        "P2"
+      ],
+      "desc": "Reposición de mercadería desde la detección de stock crítico hasta la emisión de orden de compra, recepción en andén y alta de inventario."
+    },
+    {
+      "id": "M04",
+      "level": "CORE",
+      "name": "Postventa, Reclamos y Devoluciones",
+      "active": true,
+      "badge": "1 proceso",
+      "diagrams": [
+        "P3"
+      ],
+      "desc": "Atención de incidencias de entrega, retiro e inspección de mercadería devuelta, emisión de notas de crédito y ajuste en cuentas por cobrar."
+    },
+    {
+      "id": "M05",
+      "level": "SOPORTE",
+      "name": "Finanzas, Tesorería y Cierre Mensual",
+      "active": true,
+      "badge": "1 proceso",
+      "diagrams": [
+        "P4"
+      ],
+      "desc": "Consolidación de libros tributarios, conciliación bancaria, cuadratura de compromisos con proveedores y emisión del reporte gerencial de margen y flujo de caja."
+    },
+    {
+      "id": "M06",
+      "level": "SOPORTE",
+      "name": "Personas, Cumplimiento y TI",
+      "active": false,
+      "badge": "Sin formalizar",
+      "diagrams": [],
+      "desc": "Opera de forma informal y reactiva: contrataciones, inducción en bodega, cumplimiento laboral y soporte TI se resuelven caso a caso por correo o WhatsApp, dependiendo de personas clave. Requiere levantamiento y formalización."
+    }
+  ],
+  "dataCatalog": {
+    "DS_CLIENTES": {
+      "id": "DS_CLIENTES",
+      "name": "Maestro Clientes y Crédito",
+      "kind": "store",
+      "owner": "Gerente Finanzas",
+      "system": "ERP Pyme",
+      "desc": "Ficha comercial de restaurantes y hoteles: condiciones de pago, línea de crédito autorizada y estado de bloqueo por mora."
+    },
+    "DS_INVENTARIO": {
+      "id": "DS_INVENTARIO",
+      "name": "Inventario Valorizado",
+      "kind": "store",
+      "owner": "Jefe Logística",
+      "system": "ERP Pyme",
+      "desc": "Saldo físico y disponible por SKU en bodega central, punto de reorden y costo promedio ponderado."
+    },
+    "DOC_PEDIDO": {
+      "id": "DOC_PEDIDO",
+      "name": "Orden de Pedido B2B",
+      "kind": "doc",
+      "owner": "Jefe Comercial",
+      "system": "ERP Pyme",
+      "desc": "Compromiso comercial formal con detalle de SKUs, precios pactados, condición de pago y ventana horaria de entrega."
+    },
+    "DOC_GUIA_DESPACHO": {
+      "id": "DOC_GUIA_DESPACHO",
+      "name": "Guía de Despacho (DTE)",
+      "kind": "doc",
+      "owner": "Jefe Logística",
+      "system": "Facturador SII (DTE)",
+      "desc": "Documento tributario de traslado que respalda la salida de bodega y la recepción firmada por el cliente."
+    },
+    "DOC_FACTURA": {
+      "id": "DOC_FACTURA",
+      "name": "Factura Electrónica (DTE)",
+      "kind": "doc",
+      "owner": "Adm. Facturación",
+      "system": "Facturador SII (DTE)",
+      "desc": "Documento tributario de venta (Tipo 33) emitido a partir de guías conformes, base para cobranza y libro de ventas."
+    },
+    "DS_CUENTAS_COBRAR": {
+      "id": "DS_CUENTAS_COBRAR",
+      "name": "Cartera y Cuentas por Cobrar",
+      "kind": "store",
+      "owner": "Encargado Cobranza",
+      "system": "Excel Local / ERP Pyme",
+      "desc": "Registro de facturas pendientes, fechas de vencimiento, abonos conciliados y rebajas por notas de crédito."
+    },
+    "DOC_ORDEN_COMPRA": {
+      "id": "DOC_ORDEN_COMPRA",
+      "name": "Orden de Compra Proveedor",
+      "kind": "doc",
+      "owner": "Encargado Compras",
+      "system": "ERP Pyme",
+      "desc": "Documento emitido a proveedores con cantidades solicitadas, precios acordados y fecha comprometida de entrega en andén."
+    }
+  },
+  "eventCatalog": {
+    "EV_PEDIDO_CONFIRMADO": {
+      "id": "EV_PEDIDO_CONFIRMADO",
+      "name": "EV_PEDIDO_CONFIRMADO",
+      "type": "message",
+      "desc": "Pedido comercial validado en stock y crédito, liberado para programación de picking y despacho."
+    },
+    "EV_PEDIDO_DESPACHADO": {
+      "id": "EV_PEDIDO_DESPACHADO",
+      "name": "EV_PEDIDO_DESPACHADO",
+      "type": "message",
+      "desc": "Mercadería entregada al cliente con guía firmada conforme, habilitando la emisión de factura."
+    },
+    "EV_STOCK_CRITICO": {
+      "id": "EV_STOCK_CRITICO",
+      "name": "EV_STOCK_CRITICO",
+      "type": "signal",
+      "desc": "Señal de inventario cuando un SKU cae por debajo de su stock mínimo de seguridad."
+    },
+    "EV_INCIDENCIA_ENTREGA": {
+      "id": "EV_INCIDENCIA_ENTREGA",
+      "name": "EV_INCIDENCIA_ENTREGA",
+      "type": "message",
+      "desc": "Reporte de faltante, producto dañado o rechazo parcial detectado al momento de la entrega."
+    },
+    "EV_NOTA_CREDITO_EMITIDA": {
+      "id": "EV_NOTA_CREDITO_EMITIDA",
+      "name": "EV_NOTA_CREDITO_EMITIDA",
+      "type": "signal",
+      "desc": "Notificación tributaria de Nota de Crédito (DTE 61) emitida para rebaja en cartera y cierre contable."
+    }
+  },
+  "openQuestions": {
+    "P1": [
+      "¿Se habilitará un portal de autopedido B2B para reducir la entrada manual de solicitudes por WhatsApp?",
+      "¿Quién define el tope máximo de excepción de crédito que puede autorizar el Jefe Comercial sin escalar a Finanzas?",
+      "¿Es viable reemplazar la planilla Excel de cobranza usando el módulo nativo de cartera del ERP Pyme?"
+    ],
+    "P2": [
+      "¿Qué criterios de rotación y estacionalidad se usarán para recalibrar los stocks mínimos en el ERP?",
+      "¿Se puede establecer un flujo de aprobación móvil para compras urgentes sobre $2.500.000?"
+    ],
+    "P3": [
+      "¿Cuál es el SLA comprometido con clientes clave para resolver un reclamo y emitir Nota de Crédito?",
+      "¿Cómo se integrará el Facturador SII con el ERP para rebajar automáticamente la Nota de Crédito en cartera?"
+    ],
+    "P4": [
+      "¿Qué banco ofrece descarga estructurada o API para eliminar la conciliación manual línea por línea?",
+      "¿Cuál es la fecha límite mensual para cerrar guías pendientes de facturar antes del cierre contable?"
+    ]
+  },
+  "processes": {
+    "P1": {
+      "id": "P1",
+      "group": "P1",
+      "macro": "M02",
+      "level": "CORE",
+      "subcodes": "02.0",
+      "name": "Ciclo Venta a Cobro (O2C)",
+      "status": "Vigente con brecha",
+      "isParent": true,
+      "siblings": [
+        "P1",
+        "P1.1",
+        "P1.2",
+        "P1.3"
+      ],
+      "summary": "Dueño: Gerente Comercial · KPI: OTIF ≥ 95% y Ciclo Pedido-Cobro ≤ 32 días. Integra de punta a punta la toma de pedido B2B, preparación en bodega, despacho con guía, facturación electrónica y cobranza.",
+      "nodes": [
+        {
+          "id": "s1",
+          "type": "startEvent",
+          "name": "Solicitud cliente B2B",
+          "lane": "Comercial",
+          "system": "WhatsApp / Correo",
+          "phase": "1. Venta",
+          "status": "Vigente"
+        },
+        {
+          "id": "sp1",
+          "type": "subProcess",
+          "target": "P1.1",
+          "name": "Cotización y Toma de Pedido",
+          "lane": "Comercial",
+          "system": "ERP Pyme",
+          "phase": "1. Venta",
+          "status": "Vigente con brecha",
+          "evidence": "Ingreso de pedidos por WhatsApp/correo y validación manual de stock disponible antes de confirmar.",
+          "source": "Diagnóstico As-Is"
+        },
+        {
+          "id": "sp2",
+          "type": "subProcess",
+          "target": "P1.2",
+          "name": "Preparación y Despacho",
+          "lane": "Logística",
+          "system": "Operación Física",
+          "phase": "2. Logística",
+          "status": "Vigente con brecha",
+          "evidence": "Picking en hoja impresa sin lector de código de barras y armado de rutas en planilla paralela.",
+          "source": "Entrevista Jefe Logística"
+        },
+        {
+          "id": "sp3",
+          "type": "subProcess",
+          "target": "P1.3",
+          "name": "Facturación y Cobranza",
+          "lane": "Finanzas",
+          "system": "Facturador SII (DTE)",
+          "phase": "3. Finanzas",
+          "status": "Transitorio",
+          "evidence": "Facturación dependiente del retorno físico de guías y conciliación bancaria manual en Excel.",
+          "source": "Diagnóstico Finanzas"
+        },
+        {
+          "id": "e1",
+          "type": "endEvent",
+          "name": "Ciclo venta cobrado",
+          "lane": "Finanzas",
+          "system": "ERP Pyme",
+          "phase": "3. Finanzas",
+          "status": "Vigente"
+        }
+      ],
+      "flows": [
+        {
+          "from": "s1",
+          "to": "sp1"
+        },
+        {
+          "from": "sp1",
+          "to": "sp2"
+        },
+        {
+          "from": "sp2",
+          "to": "sp3"
+        },
+        {
+          "from": "sp3",
+          "to": "e1"
+        }
+      ]
+    },
+    "P1.1": {
+      "id": "P1.1",
+      "group": "P1",
+      "macro": "M02",
+      "level": "CORE",
+      "subcodes": "02.1",
+      "name": "Cotización y Toma de Pedido",
+      "status": "Vigente con brecha",
+      "parent": "P1",
+      "siblings": [
+        "P1",
+        "P1.1",
+        "P1.2",
+        "P1.3"
+      ],
+      "summary": "Dueño: Jefe Comercial · KPI: Pedidos sin error de stock/precio ≥ 96%. Recibe solicitudes de clientes B2B, valida inventario y situación crediticia, y genera la orden formal.",
+      "nodes": [
+        {
+          "id": "s1",
+          "type": "startEvent",
+          "name": "Solicitud recibida",
+          "lane": "Ejecutivo Ventas",
+          "system": "WhatsApp / Correo",
+          "phase": "1. Recepción",
+          "status": "Vigente"
+        },
+        {
+          "id": "t1",
+          "type": "manualTask",
+          "name": "Consolidar solicitud y cotizar",
+          "lane": "Ejecutivo Ventas",
+          "system": "WhatsApp / Correo",
+          "tx": "Cotización PDF",
+          "phase": "1. Recepción",
+          "status": "Vigente con brecha",
+          "evidence": "Brecha (retrabajo): el 70% de los pedidos llega por WhatsApp sin SKU, obligando a transcripción manual.",
+          "source": "Diagnóstico As-Is"
+        },
+        {
+          "id": "t2",
+          "type": "userTask",
+          "name": "Verificar stock disponible",
+          "lane": "Ejecutivo Ventas",
+          "system": "ERP Pyme",
+          "tx": "Consulta Stock",
+          "phase": "2. Validación",
+          "status": "Vigente con brecha",
+          "evidence": "Brecha (desfase): el ERP no muestra reservas en curso; ventas suele confirmar por teléfono con bodega.",
+          "source": "Entrevista Ventas",
+          "data": [
+            {
+              "id": "DS_INVENTARIO",
+              "op": "Lee"
+            }
+          ]
+        },
+        {
+          "id": "g1",
+          "type": "exclusiveGateway",
+          "name": "¿Stock suficiente?",
+          "lane": "Ejecutivo Ventas",
+          "system": "ERP Pyme",
+          "phase": "2. Validación",
+          "status": "Vigente"
+        },
+        {
+          "id": "t3",
+          "type": "manualTask",
+          "name": "Informar quiebre al cliente",
+          "lane": "Ejecutivo Ventas",
+          "system": "WhatsApp / Correo",
+          "tx": "Aviso Quiebre",
+          "phase": "2. Validación",
+          "status": "Vigente",
+          "evidence": "Si no hay stock ni sustituto inmediato, se informa fecha tentativa de reposición.",
+          "source": "Manual Comercial v1.2"
+        },
+        {
+          "id": "e2",
+          "type": "endEvent",
+          "name": "Pedido perdido por quiebre",
+          "lane": "Ejecutivo Ventas",
+          "system": "WhatsApp / Correo",
+          "phase": "2. Validación",
+          "status": "Vigente"
+        },
+        {
+          "id": "t4",
+          "type": "userTask",
+          "name": "Validar cupo y mora cliente",
+          "lane": "Ejecutivo Ventas",
+          "system": "ERP Pyme",
+          "tx": "Ficha Crédito",
+          "phase": "2. Validación",
+          "status": "Vigente",
+          "evidence": "Regla: clientes con facturas vencidas sobre 45 días aparecen bloqueados para venta a crédito.",
+          "source": "Política Crédito v1.4",
+          "data": [
+            {
+              "id": "DS_CLIENTES",
+              "op": "Lee"
+            }
+          ]
+        },
+        {
+          "id": "g2",
+          "type": "exclusiveGateway",
+          "name": "¿Crédito aprobado?",
+          "lane": "Ejecutivo Ventas",
+          "system": "ERP Pyme",
+          "phase": "2. Validación",
+          "status": "Vigente"
+        },
+        {
+          "id": "t5",
+          "type": "userTask",
+          "name": "Evaluar excepción o prepago",
+          "lane": "Jefe Comercial",
+          "system": "WhatsApp / Correo",
+          "tx": "Aprobación Ad-Hoc",
+          "phase": "3. Aprobación",
+          "status": "Transitorio",
+          "evidence": "Riesgo de control: excepciones de crédito se autorizan por correo sin límite documentado ni registro en ERP.",
+          "source": "Auditoría Interna"
+        },
+        {
+          "id": "g3",
+          "type": "exclusiveGateway",
+          "name": "¿Autoriza venta?",
+          "lane": "Jefe Comercial",
+          "system": "WhatsApp / Correo",
+          "phase": "3. Aprobación",
+          "status": "Vigente"
+        },
+        {
+          "id": "e3",
+          "type": "endEvent",
+          "name": "Pedido retenido por mora",
+          "lane": "Jefe Comercial",
+          "system": "WhatsApp / Correo",
+          "phase": "3. Aprobación",
+          "status": "Vigente"
+        },
+        {
+          "id": "t6",
+          "type": "userTask",
+          "name": "Registrar orden de pedido",
+          "lane": "Ejecutivo Ventas",
+          "system": "ERP Pyme",
+          "tx": "Orden Venta",
+          "phase": "4. Confirmación",
+          "status": "Vigente",
+          "evidence": "Emite correlativo oficial con SKUs, precios pactados y horario comprometido de entrega.",
+          "source": "Manual Comercial v1.2",
+          "data": [
+            {
+              "id": "DOC_PEDIDO",
+              "op": "Crea"
+            }
+          ]
+        },
+        {
+          "id": "e1",
+          "type": "endEvent",
+          "eventType": "message",
+          "name": "Pedido confirmado",
+          "lane": "Ejecutivo Ventas",
+          "system": "ERP Pyme",
+          "phase": "4. Confirmación",
+          "status": "Vigente",
+          "events": [
+            {
+              "id": "EV_PEDIDO_CONFIRMADO",
+              "op": "Emite"
+            }
+          ]
+        }
+      ],
+      "flows": [
+        {
+          "from": "s1",
+          "to": "t1"
+        },
+        {
+          "from": "t1",
+          "to": "t2"
+        },
+        {
+          "from": "t2",
+          "to": "g1"
+        },
+        {
+          "from": "g1",
+          "to": "t4",
+          "label": "Sí"
+        },
+        {
+          "from": "g1",
+          "to": "t3",
+          "label": "No"
+        },
+        {
+          "from": "t3",
+          "to": "e2"
+        },
+        {
+          "from": "t4",
+          "to": "g2"
+        },
+        {
+          "from": "g2",
+          "to": "t6",
+          "label": "Sí"
+        },
+        {
+          "from": "g2",
+          "to": "t5",
+          "label": "No"
+        },
+        {
+          "from": "t5",
+          "to": "g3"
+        },
+        {
+          "from": "g3",
+          "to": "t6",
+          "label": "Sí"
+        },
+        {
+          "from": "g3",
+          "to": "e3",
+          "label": "No"
+        },
+        {
+          "from": "t6",
+          "to": "e1"
+        }
+      ]
+    },
+    "P1.2": {
+      "id": "P1.2",
+      "group": "P1",
+      "macro": "M02",
+      "level": "CORE",
+      "subcodes": "02.2",
+      "name": "Preparación y Despacho",
+      "status": "Vigente con brecha",
+      "parent": "P1",
+      "siblings": [
+        "P1",
+        "P1.1",
+        "P1.2",
+        "P1.3"
+      ],
+      "summary": "Dueño: Jefe Logística · KPI: Exactitud Picking ≥ 98,5% y Entregas a Tiempo ≥ 95%. Ejecuta el ruteo, preparación física en bodega, emisión de guía DTE, rebaja de stock y entrega al cliente.",
+      "nodes": [
+        {
+          "id": "s1",
+          "type": "startEvent",
+          "eventType": "message",
+          "name": "Pedido confirmado",
+          "lane": "Jefe Logística",
+          "system": "ERP Pyme",
+          "phase": "1. Programación",
+          "status": "Vigente",
+          "events": [
+            {
+              "id": "EV_PEDIDO_CONFIRMADO",
+              "op": "Escucha"
+            }
+          ]
+        },
+        {
+          "id": "t1",
+          "type": "userTask",
+          "name": "Programar ruta y carga",
+          "lane": "Jefe Logística",
+          "system": "Excel Local",
+          "tx": "Planilla Rutas",
+          "phase": "1. Programación",
+          "status": "Vigente con brecha",
+          "evidence": "Brecha (planilla paralela): consolidación de camiones y ventanas horarias se arma a mano cada tarde en Excel.",
+          "source": "Entrevista Jefe Logística",
+          "data": [
+            {
+              "id": "DOC_PEDIDO",
+              "op": "Lee"
+            }
+          ]
+        },
+        {
+          "id": "t2",
+          "type": "manualTask",
+          "name": "Ejecutar picking y embalaje",
+          "lane": "Operario Bodega",
+          "system": "Operación Física",
+          "tx": "Hoja Picking",
+          "phase": "2. Bodega",
+          "status": "Vigente con brecha",
+          "evidence": "Brecha (error operativo): picking en papel sin lector de códigos genera 3,2% de diferencias de armado.",
+          "source": "Diagnóstico Bodega",
+          "data": [
+            {
+              "id": "DOC_PEDIDO",
+              "op": "Lee"
+            }
+          ]
+        },
+        {
+          "id": "t3",
+          "type": "userTask",
+          "name": "Emitir guía de despacho DTE",
+          "lane": "Jefe Logística",
+          "system": "Facturador SII (DTE)",
+          "tx": "DTE Tipo 52",
+          "phase": "3. Documentación",
+          "status": "Vigente",
+          "evidence": "Emite guía electrónica tributaria obligatoria previo a la salida del camión.",
+          "source": "Manual Logística v2",
+          "data": [
+            {
+              "id": "DOC_GUIA_DESPACHO",
+              "op": "Crea"
+            }
+          ]
+        },
+        {
+          "id": "t4",
+          "type": "userTask",
+          "name": "Rebajar stock y revisar mínimo",
+          "lane": "Jefe Logística",
+          "system": "ERP Pyme",
+          "tx": "Salida Bodega",
+          "phase": "3. Documentación",
+          "status": "En implementación",
+          "evidence": "En mejora: automatizando la rebaja inmediata al emitir la guía para eliminar el desfase al cierre del turno.",
+          "source": "Plan Mejora Q4",
+          "data": [
+            {
+              "id": "DS_INVENTARIO",
+              "op": "Escribe"
+            }
+          ]
+        },
+        {
+          "id": "g1",
+          "type": "exclusiveGateway",
+          "name": "¿Stock bajo mínimo?",
+          "lane": "Jefe Logística",
+          "system": "ERP Pyme",
+          "phase": "3. Documentación",
+          "status": "Vigente"
+        },
+        {
+          "id": "t5",
+          "type": "serviceTask",
+          "name": "Emitir alerta stock crítico",
+          "lane": "Jefe Logística",
+          "system": "ERP Pyme",
+          "tx": "Alerta Reorden",
+          "phase": "3. Documentación",
+          "status": "Solo diseño",
+          "evidence": "Propuesta To-Be: notificar automáticamente a Compras cuando un SKU cruce su punto de reorden.",
+          "source": "Propuesta Mejora",
+          "events": [
+            {
+              "id": "EV_STOCK_CRITICO",
+              "op": "Emite"
+            }
+          ]
+        },
+        {
+          "id": "t6",
+          "type": "manualTask",
+          "name": "Despachar y recabar firma",
+          "lane": "Operario Bodega",
+          "system": "Operación Física",
+          "tx": "Guía Firmada",
+          "phase": "4. Entrega",
+          "status": "Vigente",
+          "evidence": "Chofer entrega mercadería en bodega del cliente y solicita firma y timbre de recepción conforme.",
+          "source": "Manual Logística v2",
+          "data": [
+            {
+              "id": "DOC_GUIA_DESPACHO",
+              "op": "Lee"
+            }
+          ]
+        },
+        {
+          "id": "g2",
+          "type": "exclusiveGateway",
+          "name": "¿Entrega conforme?",
+          "lane": "Operario Bodega",
+          "system": "Operación Física",
+          "phase": "4. Entrega",
+          "status": "Vigente"
+        },
+        {
+          "id": "e1",
+          "type": "endEvent",
+          "eventType": "message",
+          "name": "Pedido entregado",
+          "lane": "Jefe Logística",
+          "system": "Facturador SII (DTE)",
+          "phase": "4. Entrega",
+          "status": "Vigente",
+          "events": [
+            {
+              "id": "EV_PEDIDO_DESPACHADO",
+              "op": "Emite"
+            }
+          ]
+        },
+        {
+          "id": "e2",
+          "type": "endEvent",
+          "eventType": "message",
+          "name": "Incidencia en entrega",
+          "lane": "Operario Bodega",
+          "system": "WhatsApp / Correo",
+          "phase": "4. Entrega",
+          "status": "Vigente con brecha",
+          "evidence": "Faltantes, mermas o rechazo parcial en ruta disparan automáticamente un caso en Postventa.",
+          "source": "Manual Logística v2",
+          "events": [
+            {
+              "id": "EV_INCIDENCIA_ENTREGA",
+              "op": "Emite"
+            }
+          ]
+        }
+      ],
+      "flows": [
+        {
+          "from": "s1",
+          "to": "t1"
+        },
+        {
+          "from": "t1",
+          "to": "t2"
+        },
+        {
+          "from": "t2",
+          "to": "t3"
+        },
+        {
+          "from": "t3",
+          "to": "t4"
+        },
+        {
+          "from": "t4",
+          "to": "g1"
+        },
+        {
+          "from": "g1",
+          "to": "t5",
+          "label": "Sí"
+        },
+        {
+          "from": "g1",
+          "to": "t6",
+          "label": "No"
+        },
+        {
+          "from": "t5",
+          "to": "t6"
+        },
+        {
+          "from": "t6",
+          "to": "g2"
+        },
+        {
+          "from": "g2",
+          "to": "e1",
+          "label": "Sí"
+        },
+        {
+          "from": "g2",
+          "to": "e2",
+          "label": "No / Faltante"
+        }
+      ]
+    },
+    "P1.3": {
+      "id": "P1.3",
+      "group": "P1",
+      "macro": "M02",
+      "level": "CORE",
+      "subcodes": "02.3",
+      "name": "Facturación y Cobranza",
+      "status": "Transitorio",
+      "parent": "P1",
+      "siblings": [
+        "P1",
+        "P1.1",
+        "P1.2",
+        "P1.3"
+      ],
+      "summary": "Dueño: Gerente Finanzas · KPI: Días Calle (DSO) ≤ 38 días y Refacturación < 1,5%. Emite factura electrónica desde la guía conforme, controla cartera y ejecuta la cobranza.",
+      "nodes": [
+        {
+          "id": "s1",
+          "type": "startEvent",
+          "eventType": "message",
+          "name": "Despacho conforme",
+          "lane": "Adm. Facturación",
+          "system": "Facturador SII (DTE)",
+          "phase": "1. Facturación",
+          "status": "Vigente",
+          "events": [
+            {
+              "id": "EV_PEDIDO_DESPACHADO",
+              "op": "Escucha"
+            }
+          ]
+        },
+        {
+          "id": "t1",
+          "type": "userTask",
+          "name": "Cuadrar guía firmada vs pedido",
+          "lane": "Adm. Facturación",
+          "system": "ERP Pyme",
+          "tx": "Cruce DTE",
+          "phase": "1. Facturación",
+          "status": "Vigente con brecha",
+          "evidence": "Brecha (espera): guías físicas firmadas tardan 24 a 48 horas en retornar a oficina, retrasando la emisión.",
+          "source": "Diagnóstico Finanzas",
+          "data": [
+            {
+              "id": "DOC_GUIA_DESPACHO",
+              "op": "Lee"
+            },
+            {
+              "id": "DOC_PEDIDO",
+              "op": "Lee"
+            }
+          ]
+        },
+        {
+          "id": "t2",
+          "type": "serviceTask",
+          "name": "Emitir factura electrónica DTE",
+          "lane": "Adm. Facturación",
+          "system": "Facturador SII (DTE)",
+          "tx": "DTE Tipo 33",
+          "phase": "1. Facturación",
+          "status": "Vigente",
+          "evidence": "Genera factura timbrada ante el SII y la despacha automáticamente al correo tributario del cliente.",
+          "source": "Manual Finanzas v2",
+          "data": [
+            {
+              "id": "DOC_FACTURA",
+              "op": "Crea"
+            }
+          ]
+        },
+        {
+          "id": "t3",
+          "type": "userTask",
+          "name": "Registrar deuda en cartera",
+          "lane": "Encargado Cobranza",
+          "system": "Excel Local",
+          "tx": "Planilla Cobros",
+          "phase": "2. Cartera",
+          "status": "Transitorio",
+          "evidence": "Brecha (doble digitación): cada factura emitida se vuelve a digitar en un Excel paralelo de vencimientos.",
+          "source": "Entrevista Cobranza",
+          "data": [
+            {
+              "id": "DS_CUENTAS_COBRAR",
+              "op": "Crea"
+            }
+          ]
+        },
+        {
+          "id": "t4",
+          "type": "userTask",
+          "name": "Revisar cartola e imputar pago",
+          "lane": "Encargado Cobranza",
+          "system": "Portal Bancario",
+          "tx": "Cartola Diaria",
+          "phase": "3. Recaudo",
+          "status": "Transitorio",
+          "evidence": "Conciliación manual transferencia por transferencia buscando el RUT y monto en la cartola bancaria.",
+          "source": "Entrevista Cobranza",
+          "data": [
+            {
+              "id": "DS_CUENTAS_COBRAR",
+              "op": "Escribe"
+            }
+          ]
+        },
+        {
+          "id": "g1",
+          "type": "exclusiveGateway",
+          "name": "¿Pagada a plazo?",
+          "lane": "Encargado Cobranza",
+          "system": "Excel Local",
+          "phase": "3. Recaudo",
+          "status": "Vigente"
+        },
+        {
+          "id": "t5",
+          "type": "manualTask",
+          "name": "Ejecutar gestión de cobranza",
+          "lane": "Encargado Cobranza",
+          "system": "WhatsApp / Correo",
+          "tx": "Aviso Vencimiento",
+          "phase": "4. Mora",
+          "status": "Vigente con brecha",
+          "evidence": "Recordatorios enviados manualmente sin cadencia estandarizada ni escalamiento por tramo de antigüedad.",
+          "source": "Diagnóstico Finanzas",
+          "data": [
+            {
+              "id": "DS_CUENTAS_COBRAR",
+              "op": "Lee"
+            }
+          ]
+        },
+        {
+          "id": "g2",
+          "type": "exclusiveGateway",
+          "name": "¿Mora > 45 días?",
+          "lane": "Encargado Cobranza",
+          "system": "Excel Local",
+          "phase": "4. Mora",
+          "status": "Vigente"
+        },
+        {
+          "id": "t6",
+          "type": "userTask",
+          "name": "Bloquear crédito de cliente",
+          "lane": "Encargado Cobranza",
+          "system": "ERP Pyme",
+          "tx": "Bloqueo Crédito",
+          "phase": "4. Mora",
+          "status": "Vigente",
+          "evidence": "Marca al cliente como bloqueado en el ERP para impedir nuevas ventas a crédito hasta regularizar.",
+          "source": "Política Crédito v1.4",
+          "data": [
+            {
+              "id": "DS_CLIENTES",
+              "op": "Escribe"
+            }
+          ]
+        },
+        {
+          "id": "e1",
+          "type": "endEvent",
+          "name": "Factura cobrada",
+          "lane": "Encargado Cobranza",
+          "system": "ERP Pyme",
+          "phase": "3. Recaudo",
+          "status": "Vigente"
+        },
+        {
+          "id": "e2",
+          "type": "endEvent",
+          "name": "Cliente bloqueado",
+          "lane": "Encargado Cobranza",
+          "system": "ERP Pyme",
+          "phase": "4. Mora",
+          "status": "Vigente"
+        }
+      ],
+      "flows": [
+        {
+          "from": "s1",
+          "to": "t1"
+        },
+        {
+          "from": "t1",
+          "to": "t2"
+        },
+        {
+          "from": "t2",
+          "to": "t3"
+        },
+        {
+          "from": "t3",
+          "to": "t4"
+        },
+        {
+          "from": "t4",
+          "to": "g1"
+        },
+        {
+          "from": "g1",
+          "to": "e1",
+          "label": "Sí"
+        },
+        {
+          "from": "g1",
+          "to": "t5",
+          "label": "No"
+        },
+        {
+          "from": "t5",
+          "to": "g2"
+        },
+        {
+          "from": "g2",
+          "to": "t6",
+          "label": "Sí"
+        },
+        {
+          "from": "g2",
+          "to": "t4",
+          "label": "No / Promesa"
+        },
+        {
+          "from": "t6",
+          "to": "e2"
+        }
+      ]
+    },
+    "P2": {
+      "id": "P2",
+      "group": "P2",
+      "macro": "M03",
+      "level": "CORE",
+      "subcodes": "03.1",
+      "name": "Reposición y Compra a Proveedores",
+      "status": "Vigente con brecha",
+      "siblings": [
+        "P2"
+      ],
+      "summary": "Dueño: Encargado Compras · KPI: Tasa de Quiebre < 3% y Cumplimiento Proveedor ≥ 92%. Gestiona reposición desde la alerta de stock crítico hasta la recepción conforme y alta de inventario.",
+      "nodes": [
+        {
+          "id": "s1",
+          "type": "startEvent",
+          "eventType": "signal",
+          "name": "Stock crítico",
+          "lane": "Encargado Compras",
+          "system": "ERP Pyme",
+          "phase": "1. Detección",
+          "status": "Vigente",
+          "events": [
+            {
+              "id": "EV_STOCK_CRITICO",
+              "op": "Escucha"
+            }
+          ]
+        },
+        {
+          "id": "t1",
+          "type": "userTask",
+          "name": "Definir lote y cotizar",
+          "lane": "Encargado Compras",
+          "system": "WhatsApp / Correo",
+          "tx": "Cotización Prov.",
+          "phase": "1. Detección",
+          "status": "Vigente con brecha",
+          "evidence": "Brecha (compra reactiva): sin cálculo de lote óptimo ni comparativo histórico centralizado por proveedor.",
+          "source": "Diagnóstico Compras"
+        },
+        {
+          "id": "g1",
+          "type": "exclusiveGateway",
+          "name": "¿Monto > $2,5M?",
+          "lane": "Encargado Compras",
+          "system": "ERP Pyme",
+          "phase": "2. Aprobación",
+          "status": "Vigente"
+        },
+        {
+          "id": "t2",
+          "type": "userTask",
+          "name": "Aprobar compra y flujo caja",
+          "lane": "Gerente Finanzas",
+          "system": "WhatsApp / Correo",
+          "tx": "V°B° Gerencia",
+          "phase": "2. Aprobación",
+          "status": "Vigente con brecha",
+          "evidence": "Brecha (cuello de botella): aprobaciones por correo retrasan hasta 48 horas reposiciones urgentes.",
+          "source": "Entrevista Compras"
+        },
+        {
+          "id": "t3",
+          "type": "userTask",
+          "name": "Emitir orden de compra",
+          "lane": "Encargado Compras",
+          "system": "ERP Pyme",
+          "tx": "OC Proveedor",
+          "phase": "3. Emisión",
+          "status": "Vigente",
+          "evidence": "Formaliza cantidades, precio pactado y fecha comprometida de entrega en bodega.",
+          "source": "Manual Compras v1",
+          "data": [
+            {
+              "id": "DOC_ORDEN_COMPRA",
+              "op": "Crea"
+            }
+          ]
+        },
+        {
+          "id": "t4",
+          "type": "manualTask",
+          "name": "Recibir y auditar mercadería",
+          "lane": "Operario Bodega",
+          "system": "Operación Física",
+          "tx": "Recepción Ciega",
+          "phase": "4. Recepción",
+          "status": "Vigente",
+          "evidence": "Verifica cantidades, estado de envases y fechas de vencimiento contra la OC vigente.",
+          "source": "Manual Logística v2",
+          "data": [
+            {
+              "id": "DOC_ORDEN_COMPRA",
+              "op": "Lee"
+            }
+          ]
+        },
+        {
+          "id": "g2",
+          "type": "exclusiveGateway",
+          "name": "¿Recepción OK?",
+          "lane": "Operario Bodega",
+          "system": "Operación Física",
+          "phase": "4. Recepción",
+          "status": "Vigente"
+        },
+        {
+          "id": "t5",
+          "type": "manualTask",
+          "name": "Rechazar lote y notificar",
+          "lane": "Operario Bodega",
+          "system": "WhatsApp / Correo",
+          "tx": "Acta Rechazo",
+          "phase": "4. Recepción",
+          "status": "Vigente",
+          "evidence": "Registra observación en guía del proveedor y exige reposición o nota de crédito.",
+          "source": "Manual Logística v2"
+        },
+        {
+          "id": "t6",
+          "type": "userTask",
+          "name": "Ingresar stock a inventario",
+          "lane": "Jefe Logística",
+          "system": "ERP Pyme",
+          "tx": "Alta Inventario",
+          "phase": "5. Alta Stock",
+          "status": "Vigente",
+          "evidence": "Actualiza saldo disponible y costo promedio ponderado para liberar venta inmediata.",
+          "source": "Manual Logística v2",
+          "data": [
+            {
+              "id": "DS_INVENTARIO",
+              "op": "Escribe"
+            }
+          ]
+        },
+        {
+          "id": "e1",
+          "type": "endEvent",
+          "name": "Stock repuesto",
+          "lane": "Jefe Logística",
+          "system": "ERP Pyme",
+          "phase": "5. Alta Stock",
+          "status": "Vigente"
+        },
+        {
+          "id": "e2",
+          "type": "endEvent",
+          "name": "Compra rechazada",
+          "lane": "Operario Bodega",
+          "system": "WhatsApp / Correo",
+          "phase": "4. Recepción",
+          "status": "Vigente"
+        }
+      ],
+      "flows": [
+        {
+          "from": "s1",
+          "to": "t1"
+        },
+        {
+          "from": "t1",
+          "to": "g1"
+        },
+        {
+          "from": "g1",
+          "to": "t2",
+          "label": "Sí"
+        },
+        {
+          "from": "g1",
+          "to": "t3",
+          "label": "No"
+        },
+        {
+          "from": "t2",
+          "to": "t3"
+        },
+        {
+          "from": "t3",
+          "to": "t4"
+        },
+        {
+          "from": "t4",
+          "to": "g2"
+        },
+        {
+          "from": "g2",
+          "to": "t6",
+          "label": "Sí"
+        },
+        {
+          "from": "g2",
+          "to": "t5",
+          "label": "No / Daño"
+        },
+        {
+          "from": "t6",
+          "to": "e1"
+        },
+        {
+          "from": "t5",
+          "to": "e2"
+        }
+      ]
+    },
+    "P3": {
+      "id": "P3",
+      "group": "P3",
+      "macro": "M04",
+      "level": "CORE",
+      "subcodes": "04.1",
+      "name": "Reclamos y Notas de Crédito",
+      "status": "Vigente con brecha",
+      "siblings": [
+        "P3"
+      ],
+      "summary": "Dueño: Jefe Comercial · KPI: Resolución Reclamo ≤ 48h y Ventas con NC < 2%. Atiende faltantes y devoluciones, reingresa stock apto, emite Nota de Crédito y ajusta cartera.",
+      "nodes": [
+        {
+          "id": "s1",
+          "type": "startEvent",
+          "eventType": "message",
+          "name": "Incidencia recibida",
+          "lane": "Soporte Postventa",
+          "system": "WhatsApp / Correo",
+          "phase": "1. Registro",
+          "status": "Vigente",
+          "events": [
+            {
+              "id": "EV_INCIDENCIA_ENTREGA",
+              "op": "Escucha"
+            }
+          ]
+        },
+        {
+          "id": "t1",
+          "type": "userTask",
+          "name": "Verificar guía y factura",
+          "lane": "Soporte Postventa",
+          "system": "ERP Pyme",
+          "tx": "Consulta DTE",
+          "phase": "1. Registro",
+          "status": "Vigente con brecha",
+          "evidence": "Brecha (opacidad): los reclamos se gestionan por correo sin ticket único ni medición de tiempos de respuesta.",
+          "source": "Diagnóstico Postventa",
+          "data": [
+            {
+              "id": "DOC_GUIA_DESPACHO",
+              "op": "Lee"
+            },
+            {
+              "id": "DOC_FACTURA",
+              "op": "Lee"
+            }
+          ]
+        },
+        {
+          "id": "g1",
+          "type": "exclusiveGateway",
+          "name": "¿Procede reclamo?",
+          "lane": "Soporte Postventa",
+          "system": "ERP Pyme",
+          "phase": "2. Evaluación",
+          "status": "Vigente"
+        },
+        {
+          "id": "t2",
+          "type": "manualTask",
+          "name": "Retirar e inspeccionar lote",
+          "lane": "Operario Bodega",
+          "system": "Operación Física",
+          "tx": "Acta Devolución",
+          "phase": "3. Resolución",
+          "status": "Vigente",
+          "evidence": "Inspecciona sellos, temperatura y vencimiento para decidir reingreso a stock o merma.",
+          "source": "Manual Logística v2"
+        },
+        {
+          "id": "t3",
+          "type": "userTask",
+          "name": "Reingresar mercadería apta",
+          "lane": "Jefe Logística",
+          "system": "ERP Pyme",
+          "tx": "Reingreso Stock",
+          "phase": "3. Resolución",
+          "status": "Vigente",
+          "evidence": "Solo reingresa productos sellados con vida útil superior a 30 días.",
+          "source": "Manual Logística v2",
+          "data": [
+            {
+              "id": "DS_INVENTARIO",
+              "op": "Escribe"
+            }
+          ]
+        },
+        {
+          "id": "t4",
+          "type": "serviceTask",
+          "name": "Emitir nota de crédito DTE",
+          "lane": "Adm. Facturación",
+          "system": "Facturador SII (DTE)",
+          "tx": "DTE Tipo 61",
+          "phase": "4. Ajuste",
+          "status": "Vigente",
+          "evidence": "Emite DTE Tipo 61 referenciando folio de la factura original ante el SII.",
+          "source": "Manual Finanzas v2",
+          "data": [
+            {
+              "id": "DOC_FACTURA",
+              "op": "Lee"
+            }
+          ]
+        },
+        {
+          "id": "t5",
+          "type": "userTask",
+          "name": "Rebajar saldo en cartera",
+          "lane": "Encargado Cobranza",
+          "system": "Excel Local",
+          "tx": "Ajuste Cartera",
+          "phase": "4. Ajuste",
+          "status": "Transitorio",
+          "evidence": "Brecha (riesgo comercial): si no se rebaja en el Excel el mismo día, se cobra la factura completa al cliente.",
+          "source": "Auditoría Interna",
+          "data": [
+            {
+              "id": "DS_CUENTAS_COBRAR",
+              "op": "Escribe"
+            }
+          ]
+        },
+        {
+          "id": "e1",
+          "type": "endEvent",
+          "eventType": "signal",
+          "name": "Nota de crédito emitida",
+          "lane": "Adm. Facturación",
+          "system": "Facturador SII (DTE)",
+          "phase": "4. Ajuste",
+          "status": "Vigente",
+          "events": [
+            {
+              "id": "EV_NOTA_CREDITO_EMITIDA",
+              "op": "Emite"
+            }
+          ]
+        },
+        {
+          "id": "e2",
+          "type": "endEvent",
+          "name": "Reclamo desestimado",
+          "lane": "Soporte Postventa",
+          "system": "WhatsApp / Correo",
+          "phase": "2. Evaluación",
+          "status": "Vigente"
+        }
+      ],
+      "flows": [
+        {
+          "from": "s1",
+          "to": "t1"
+        },
+        {
+          "from": "t1",
+          "to": "g1"
+        },
+        {
+          "from": "g1",
+          "to": "t2",
+          "label": "Sí"
+        },
+        {
+          "from": "g1",
+          "to": "e2",
+          "label": "No"
+        },
+        {
+          "from": "t2",
+          "to": "t3"
+        },
+        {
+          "from": "t3",
+          "to": "t4"
+        },
+        {
+          "from": "t4",
+          "to": "t5"
+        },
+        {
+          "from": "t5",
+          "to": "e1"
+        }
+      ]
+    },
+    "P4": {
+      "id": "P4",
+      "group": "P4",
+      "macro": "M05",
+      "level": "SOPORTE",
+      "subcodes": "05.1",
+      "name": "Cierre de Caja y Conciliación",
+      "status": "Transitorio",
+      "siblings": [
+        "P4"
+      ],
+      "summary": "Dueño: Gerente Finanzas · KPI: Cierre Mensual ≤ Día 5 hábil y Diferencias = $0. Consolida facturación, notas de crédito, cobranzas y órdenes de compra para el reporte gerencial.",
+      "nodes": [
+        {
+          "id": "s1",
+          "type": "startEvent",
+          "name": "Cierre mensual",
+          "lane": "Contador / Tesorería",
+          "system": "ERP Pyme",
+          "phase": "1. Recopilación",
+          "status": "Vigente"
+        },
+        {
+          "id": "t1",
+          "type": "userTask",
+          "name": "Consolidar ventas y notas",
+          "lane": "Contador / Tesorería",
+          "system": "Facturador SII (DTE)",
+          "tx": "Libro Ventas",
+          "phase": "1. Recopilación",
+          "status": "Vigente",
+          "evidence": "Cruza facturas DTE y notas de crédito emitidas en el mes contra el registro del SII.",
+          "source": "Manual Contable v2",
+          "data": [
+            {
+              "id": "DOC_FACTURA",
+              "op": "Lee"
+            }
+          ],
+          "events": [
+            {
+              "id": "EV_NOTA_CREDITO_EMITIDA",
+              "op": "Escucha"
+            }
+          ]
+        },
+        {
+          "id": "t2",
+          "type": "userTask",
+          "name": "Conciliar bancos y cartera",
+          "lane": "Contador / Tesorería",
+          "system": "Portal Bancario",
+          "tx": "Conciliación",
+          "phase": "2. Conciliación",
+          "status": "Transitorio",
+          "evidence": "Brecha (alto esfuerzo manual): toma 3 días cruzar cartola bancaria contra planilla Excel de cobranza.",
+          "source": "Diagnóstico Finanzas",
+          "data": [
+            {
+              "id": "DS_CUENTAS_COBRAR",
+              "op": "Lee"
+            }
+          ]
+        },
+        {
+          "id": "t3",
+          "type": "userTask",
+          "name": "Cuadrar compromisos compras",
+          "lane": "Contador / Tesorería",
+          "system": "ERP Pyme",
+          "tx": "Libro Compras",
+          "phase": "2. Conciliación",
+          "status": "Vigente con brecha",
+          "evidence": "Brecha: recepciones en bodega sin factura recibida obligan a provisionar manualmente a fin de mes.",
+          "source": "Entrevista Contabilidad",
+          "data": [
+            {
+              "id": "DOC_ORDEN_COMPRA",
+              "op": "Lee"
+            }
+          ]
+        },
+        {
+          "id": "g1",
+          "type": "exclusiveGateway",
+          "name": "¿Cuadra sin desfase?",
+          "lane": "Contador / Tesorería",
+          "system": "Excel Local",
+          "phase": "2. Conciliación",
+          "status": "Vigente"
+        },
+        {
+          "id": "t4",
+          "type": "userTask",
+          "name": "Investigar y ajustar partidas",
+          "lane": "Contador / Tesorería",
+          "system": "Excel Local",
+          "tx": "Ajuste Contable",
+          "phase": "2. Conciliación",
+          "status": "Vigente con brecha",
+          "evidence": "Rastrea transferencias sin identificar, diferencias de centavos o guías pendientes de facturar.",
+          "source": "Diagnóstico Finanzas"
+        },
+        {
+          "id": "t5",
+          "type": "userTask",
+          "name": "Emitir reporte margen y caja",
+          "lane": "Gerente Finanzas",
+          "system": "Excel Local",
+          "tx": "EE.RR. / Flujo",
+          "phase": "3. Reportería",
+          "status": "En implementación",
+          "evidence": "En evolución: migrando el tablero gerencial mensual desde Excel hacia reporte automatizado.",
+          "source": "Hoja de Ruta TI"
+        },
+        {
+          "id": "e1",
+          "type": "endEvent",
+          "name": "Cierre aprobado",
+          "lane": "Gerente Finanzas",
+          "system": "ERP Pyme",
+          "phase": "3. Reportería",
+          "status": "Vigente"
+        }
+      ],
+      "flows": [
+        {
+          "from": "s1",
+          "to": "t1"
+        },
+        {
+          "from": "t1",
+          "to": "t2"
+        },
+        {
+          "from": "t2",
+          "to": "t3"
+        },
+        {
+          "from": "t3",
+          "to": "g1"
+        },
+        {
+          "from": "g1",
+          "to": "t5",
+          "label": "Sí"
+        },
+        {
+          "from": "g1",
+          "to": "t4",
+          "label": "No"
+        },
+        {
+          "from": "t4",
+          "to": "t2"
+        },
+        {
+          "from": "t5",
+          "to": "e1"
+        }
+      ]
+    }
+  }
+};
+// === FIN PORTAL_DATA ===
+
+const { meta: META, macroprocesses: MACROPROCESSES, dataCatalog: DATA_CATALOG, eventCatalog: EVENT_CATALOG, openQuestions: OPEN_QUESTIONS, processes: PROCESSES } = PORTAL_DATA;
+
+function buildGraphIndex() {
+  const dataUsage = {}, eventUsage = {};
+  Object.keys(DATA_CATALOG).forEach(k => dataUsage[k] = []);
+  Object.keys(EVENT_CATALOG).forEach(k => eventUsage[k] = []);
+  for (const proc of Object.values(PROCESSES)) {
+    if (proc.isParent) continue;
+    for (const n of proc.nodes) {
+      for (const d of (n.data || [])) if (dataUsage[d.id]) dataUsage[d.id].push({ procId: proc.id, procName: proc.name, nodeId: n.id, nodeName: n.name, role: n.lane, op: d.op });
+      for (const e of (n.events || [])) if (eventUsage[e.id]) eventUsage[e.id].push({ procId: proc.id, procName: proc.name, nodeId: n.id, nodeName: n.name, role: n.lane, op: e.op });
+    }
+  }
+  const edges = [], edgeKey = new Set();
+  const addEdge = (fromProc, toProc, kind, refId, refName, fromNode, toNode) => {
+    if (fromProc === toProc) return;
+    const k = `${fromProc}|${toProc}|${kind}|${refId}`;
+    if (edgeKey.has(k)) return;
+    edgeKey.add(k);
+    edges.push({ fromProc, toProc, kind, refId, refName, fromNode, toNode });
+  };
+  for (const [dId, list] of Object.entries(dataUsage)) {
+    for (const w of list.filter(x => x.op === "Crea" || x.op === "Escribe"))
+      for (const r of list.filter(x => x.op === "Lee")) addEdge(w.procId, r.procId, "data", dId, DATA_CATALOG[dId].name, w.nodeId, r.nodeId);
+  }
+  for (const [eId, list] of Object.entries(eventUsage)) {
+    for (const em of list.filter(x => x.op === "Emite"))
+      for (const li of list.filter(x => x.op === "Escucha")) addEdge(em.procId, li.procId, "event", eId, EVENT_CATALOG[eId].name, em.nodeId, li.nodeId);
+  }
+  return { dataUsage, eventUsage, edges };
+}
+const GRAPH_INDEX = buildGraphIndex();
+
+// === MODELO DE RED SISTÉMICA (HETEROGÉNEA: MACROS, PROCESOS, DATOS/DOCS Y EVENTOS) ===
+function buildSystemNetwork() {
+  const nodes = [];
+  const nodeMap = new Map();
+  const quickSet = new Set(META.quickDataIds || []);
+
+  const addNode = n => { nodes.push(n); nodeMap.set(n.id, n); };
+
+  // 1. Macroprocesos
+  for (const m of MACROPROCESSES) {
+    addNode({
+      id: `macro:${m.id}`, rawId: m.id, kind: "macro", subkind: m.active ? "active" : "informal",
+      label: m.name, code: m.id, level: m.level, active: m.active, badge: m.badge, desc: m.desc,
+      w: 158, h: 48
+    });
+  }
+
+  // 2. Procesos y Subprocesos
+  for (const p of Object.values(PROCESSES)) {
+    addNode({
+      id: `proc:${p.id}`, rawId: p.id, kind: "proc",
+      subkind: p.isParent ? "parent" : p.parent ? "subprocess" : "process",
+      label: p.name, code: p.id, macro: p.macro, parent: p.parent || null, isParent: !!p.isParent,
+      status: p.status, desc: p.summary,
+      w: p.isParent ? 148 : 140, h: p.isParent ? 44 : 40
+    });
+  }
+
+  // 3. Bases de datos y Documentos
+  for (const d of Object.values(DATA_CATALOG)) {
+    addNode({
+      id: `data:${d.id}`, rawId: d.id, kind: "data", subkind: d.kind, // "store" | "doc"
+      isKey: quickSet.has(d.id),
+      label: d.name, code: d.id, owner: d.owner, system: d.system, desc: d.desc,
+      w: 136, h: 40
+    });
+  }
+
+  // 4. Eventos clave
+  for (const ev of Object.values(EVENT_CATALOG)) {
+    addNode({
+      id: `event:${ev.id}`, rawId: ev.id, kind: "event", subkind: ev.type,
+      label: ev.name.replace(/^EV_/, "").replace(/_/g, " "), code: ev.id, desc: ev.desc,
+      w: 134, h: 36
+    });
+  }
+
+  const edges = [];
+  let eidCounter = 0;
+
+  // A. Arcos jerárquicos (Macro -> Proceso raíz, Proceso Padre -> Subproceso)
+  for (const p of Object.values(PROCESSES)) {
+    if (p.parent && nodeMap.has(`proc:${p.parent}`)) {
+      edges.push({ id: `e${eidCounter++}`, from: `proc:${p.parent}`, to: `proc:${p.id}`, kind: "hierarchy", label: "Contiene" });
+    } else if (nodeMap.has(`macro:${p.macro}`)) {
+      edges.push({ id: `e${eidCounter++}`, from: `macro:${p.macro}`, to: `proc:${p.id}`, kind: "hierarchy", label: "Contiene" });
+    }
+  }
+
+  // B. Arcos Proceso <-> Dato / Documento (agrupados por dirección para claridad)
+  const dataEdgeAgg = new Map();
+  for (const [dId, list] of Object.entries(GRAPH_INDEX.dataUsage)) {
+    for (const u of list) {
+      const isWrite = u.op === "Crea" || u.op === "Escribe";
+      const from = isWrite ? `proc:${u.procId}` : `data:${dId}`;
+      const to = isWrite ? `data:${dId}` : `proc:${u.procId}`;
+      const k = `${from}|${to}`;
+      if (!dataEdgeAgg.has(k)) dataEdgeAgg.set(k, { from, to, ops: new Set(), nodes: [] });
+      const rec = dataEdgeAgg.get(k);
+      rec.ops.add(u.op);
+      rec.nodes.push(`${u.nodeId}: ${u.nodeName}`);
+    }
+  }
+  for (const rec of dataEdgeAgg.values()) {
+    const opsArr = [...rec.ops];
+    edges.push({ id: `e${eidCounter++}`, from: rec.from, to: rec.to, kind: "dataFlow", label: opsArr.join("/"), ops: opsArr, detail: rec.nodes.join(" · ") });
+  }
+
+  // C. Arcos Proceso <-> Evento
+  const evEdgeAgg = new Map();
+  for (const [eId, list] of Object.entries(GRAPH_INDEX.eventUsage)) {
+    for (const u of list) {
+      const isEmit = u.op === "Emite";
+      const from = isEmit ? `proc:${u.procId}` : `event:${eId}`;
+      const to = isEmit ? `event:${eId}` : `proc:${u.procId}`;
+      const k = `${from}|${to}`;
+      if (!evEdgeAgg.has(k)) evEdgeAgg.set(k, { from, to, ops: new Set(), nodes: [] });
+      const rec = evEdgeAgg.get(k);
+      rec.ops.add(u.op);
+      rec.nodes.push(`${u.nodeId}: ${u.nodeName}`);
+    }
+  }
+  for (const rec of evEdgeAgg.values()) {
+    const opsArr = [...rec.ops];
+    edges.push({ id: `e${eidCounter++}`, from: rec.from, to: rec.to, kind: "eventFlow", label: opsArr.join("/"), ops: opsArr, detail: rec.nodes.join(" · ") });
+  }
+
+  // D. Arcos Proceso/Subproceso -> Proceso/Subproceso (intra e inter macroproceso)
+  const ppAgg = new Map();
+  for (const e of GRAPH_INDEX.edges) {
+    const k = `${e.fromProc}|${e.toProc}`;
+    if (!ppAgg.has(k)) ppAgg.set(k, { fromProc: e.fromProc, toProc: e.toProc, refs: new Set() });
+    ppAgg.get(k).refs.add(e.refName.replace(/^EV_/, ""));
+  }
+  for (const rec of ppAgg.values()) {
+    const sameMacro = PROCESSES[rec.fromProc].macro === PROCESSES[rec.toProc].macro;
+    const refs = [...rec.refs];
+    edges.push({
+      id: `e${eidCounter++}`, from: `proc:${rec.fromProc}`, to: `proc:${rec.toProc}`,
+      kind: "procDep", sameMacro, refs,
+      label: refs.length === 1 ? refs[0].slice(0, 16) : `${refs.length} vínculos`,
+      detail: `${sameMacro ? "Intra-macro" : "Inter-macro"} · vía ${refs.join(", ")}`
+    });
+  }
+
+  // E. Arcos Macroproceso -> Macroproceso (agregados desde procesos)
+  const mmAgg = new Map();
+  for (const e of GRAPH_INDEX.edges) {
+    const fm = PROCESSES[e.fromProc]?.macro, tm = PROCESSES[e.toProc]?.macro;
+    if (!fm || !tm || fm === tm) continue;
+    const k = `${fm}|${tm}`;
+    if (!mmAgg.has(k)) mmAgg.set(k, { fm, tm, refs: new Set() });
+    mmAgg.get(k).refs.add(e.refName.replace(/^EV_/, ""));
+  }
+  for (const rec of mmAgg.values()) {
+    const refs = [...rec.refs];
+    edges.push({
+      id: `e${eidCounter++}`, from: `macro:${rec.fm}`, to: `macro:${rec.tm}`,
+      kind: "macroDep", refs,
+      label: `${refs.length} flujo${refs.length > 1 ? "s" : ""}`,
+      detail: `Vía ${refs.join(", ")}`
+    });
+  }
+
+  return { nodes, nodeMap, edges };
+}
+
+const SYS_NET = buildSystemNetwork();
+
+// Layout determinista por zonas semánticas + relajación anti-solapamiento
+function computeInitialNetworkPositions() {
+  const pos = new Map();
+  const W = 1360, H = 820;
+
+  // 1. Macroprocesos en arco arquitectónico claro
+  const activeMacros = MACROPROCESSES.filter(m => m.active);
+  const informalMacros = MACROPROCESSES.filter(m => !m.active);
+
+  // Distribución semántica estable según cantidad de macros activos
+  const presetMacroCoords = {
+    M01: { x: 185, y: 105 },
+    M02: { x: 680, y: 105 },
+    M03: { x: 185, y: 400 },
+    M04: { x: 1175, y: 400 },
+    M05: { x: 680, y: 735 },
+    M06: { x: 185, y: 735 }
+  };
+
+  MACROPROCESSES.forEach((m, idx) => {
+    if (presetMacroCoords[m.id]) {
+      pos.set(`macro:${m.id}`, { ...presetMacroCoords[m.id] });
+    } else {
+      const ang = (idx / Math.max(1, MACROPROCESSES.length)) * Math.PI * 2 - Math.PI / 2;
+      pos.set(`macro:${m.id}`, { x: W / 2 + Math.cos(ang) * 460, y: H / 2 + Math.sin(ang) * 290 });
+    }
+  });
+
+  // 2. Procesos y subprocesos anclados junto a su macroproceso
+  const presetProcCoords = {
+    P1: { x: 680, y: 205 },
+    "P1.1": { x: 435, y: 315 },
+    "P1.2": { x: 680, y: 315 },
+    "P1.3": { x: 925, y: 315 },
+    P2: { x: 240, y: 505 },
+    P3: { x: 1120, y: 505 },
+    P4: { x: 680, y: 635 }
+  };
+
+  const macroChildIdx = {};
+  for (const p of Object.values(PROCESSES)) {
+    if (presetProcCoords[p.id]) {
+      pos.set(`proc:${p.id}`, { ...presetProcCoords[p.id] });
+    } else {
+      const anchor = p.parent ? pos.get(`proc:${p.parent}`) : pos.get(`macro:${p.macro}`) || { x: W / 2, y: H / 2 };
+      const k = p.parent || p.macro;
+      const i = macroChildIdx[k] = (macroChildIdx[k] || 0) + 1;
+      pos.set(`proc:${p.id}`, { x: anchor.x + (i - 1.5) * 165, y: anchor.y + 105 });
+    }
+  }
+
+  // 3. Datos y Documentos en banda central-inferior cerca de sus procesos
+  const presetDataCoords = {
+    DS_INVENTARIO: { x: 445, y: 465 },
+    DOC_PEDIDO: { x: 560, y: 410 },
+    DS_CLIENTES: { x: 680, y: 445 },
+    DOC_GUIA_DESPACHO: { x: 805, y: 410 },
+    DOC_FACTURA: { x: 920, y: 495 },
+    DS_CUENTAS_COBRAR: { x: 855, y: 585 },
+    DOC_ORDEN_COMPRA: { x: 435, y: 590 }
+  };
+
+  Object.values(DATA_CATALOG).forEach((d, idx) => {
+    if (presetDataCoords[d.id]) {
+      pos.set(`data:${d.id}`, { ...presetDataCoords[d.id] });
+    } else {
+      const adj = SYS_NET.edges.filter(e => e.kind === "dataFlow" && (e.from === `data:${d.id}` || e.to === `data:${d.id}`))
+        .map(e => pos.get(e.from === `data:${d.id}` ? e.to : e.from)).filter(Boolean);
+      const cx = adj.length ? adj.reduce((s, p) => s + p.x, 0) / adj.length : 350 + (idx % 4) * 200;
+      const cy = adj.length ? adj.reduce((s, p) => s + p.y, 0) / adj.length + 75 : 480 + Math.floor(idx / 4) * 70;
+      pos.set(`data:${d.id}`, { x: cx, y: cy });
+    }
+  });
+
+  // 4. Eventos clave tendidos entre emisor y receptor
+  const presetEventCoords = {
+    EV_PEDIDO_CONFIRMADO: { x: 558, y: 242 },
+    EV_PEDIDO_DESPACHADO: { x: 808, y: 242 },
+    EV_STOCK_CRITICO: { x: 325, y: 385 },
+    EV_INCIDENCIA_ENTREGA: { x: 1035, y: 385 },
+    EV_NOTA_CREDITO_EMITIDA: { x: 1020, y: 635 }
+  };
+
+  Object.values(EVENT_CATALOG).forEach((ev, idx) => {
+    if (presetEventCoords[ev.id]) {
+      pos.set(`event:${ev.id}`, { ...presetEventCoords[ev.id] });
+    } else {
+      const adj = SYS_NET.edges.filter(e => e.kind === "eventFlow" && (e.from === `event:${ev.id}` || e.to === `event:${ev.id}`))
+        .map(e => pos.get(e.from === `event:${ev.id}` ? e.to : e.from)).filter(Boolean);
+      const cx = adj.length ? adj.reduce((s, p) => s + p.x, 0) / adj.length : 400 + idx * 160;
+      const cy = adj.length ? adj.reduce((s, p) => s + p.y, 0) / adj.length - 45 : 260;
+      pos.set(`event:${ev.id}`, { x: cx, y: cy });
+    }
+  });
+
+  // 5. Relajación determinista suave anti-colisión (sin perder la simetría)
+  const nodeList = SYS_NET.nodes;
+  for (let iter = 0; iter < 45; iter++) {
+    for (let i = 0; i < nodeList.length; i++) {
+      for (let j = i + 1; j < nodeList.length; j++) {
+        const a = nodeList[i], b = nodeList[j];
+        const pa = pos.get(a.id), pb = pos.get(b.id);
+        const dx = pb.x - pa.x, dy = pb.y - pa.y;
+        const minX = (a.w + b.w) / 2 + 22, minY = (a.h + b.h) / 2 + 20;
+        if (Math.abs(dx) < minX && Math.abs(dy) < minY) {
+          const ox = (minX - Math.abs(dx)) * 0.25 * (dx >= 0 ? 1 : -1);
+          const oy = (minY - Math.abs(dy)) * 0.25 * (dy >= 0 ? 1 : -1);
+          if (Math.abs(ox) < Math.abs(oy)) {
+            if (a.kind !== "macro") pa.x -= ox;
+            if (b.kind !== "macro") pb.x += ox;
+          } else {
+            if (a.kind !== "macro") pa.y -= oy;
+            if (b.kind !== "macro") pb.y += oy;
+          }
+        }
+      }
+    }
+  }
+  return pos;
+}
+
+const NET_POS = computeInitialNetworkPositions();
+
+function projectModel(proc, viewMode) {
+  if (viewMode === "conceptual" && !proc.isParent) {
+    const phases = [], seen = new Set();
+    for (const n of proc.nodes) if (n.phase && !seen.has(n.phase)) { seen.add(n.phase); phases.push(n.phase); }
+    const nodes = [
+      { id: "c_start", type: "startEvent", name: "Inicio", lane: proc.name, phase: phases[0] || "Inicio", status: "Vigente" },
+      ...phases.map((ph, i) => {
+        const inPh = proc.nodes.filter(n => n.phase === ph && n.type !== "startEvent" && n.type !== "endEvent");
+        const st = inPh.some(x => x.status === "Transitorio") ? "Transitorio" : inPh.some(x => x.status === "En implementación") ? "En implementación" : inPh.some(x => x.status === "Vigente con brecha") ? "Vigente con brecha" : "Vigente";
+        return { id: `ph_${i}`, type: "subProcess", phaseTarget: ph, name: `${ph} (${inPh.length} pasos)`, lane: proc.name, phase: ph, status: st, evidence: `Agrupa ${inPh.length} elementos de la fase ${ph}. Toca o haz clic para ver detalle funcional.` };
+      }),
+      { id: "c_end", type: "endEvent", name: "Fin", lane: proc.name, phase: phases[phases.length - 1] || "Fin", status: "Vigente" }
+    ];
+    const flows = [];
+    for (let i = 0; i < nodes.length - 1; i++) flows.push({ from: nodes[i].id, to: nodes[i + 1].id });
+    return { ...proc, nodes, flows, isConceptualProjection: true };
+  }
+  if (viewMode === "tecnica") {
+    return { ...proc, nodes: proc.nodes.map(n => ({ ...n, origRole: n.lane, lane: n.system || "Manual / fuera de sistema" })), isTechnicalProjection: true };
+  }
+  return proc;
+}
+
+function sizeOfNode(type) {
+  if (type === "startEvent" || type === "endEvent" || type === "intermediateEvent") return { w: 36, h: 36 };
+  if (type === "exclusiveGateway" || type === "parallelGateway") return { w: 48, h: 48 };
+  if (type === "subProcess") return { w: 148, h: 76 };
+  return { w: 132, h: 72 };
+}
+
+function layoutModel(model) {
+  const nodes = model.nodes, ids = new Set(nodes.map(n => n.id));
+  const flows = model.flows.map((f, i) => ({ ...f, index: i })).filter(f => ids.has(f.from) && ids.has(f.to));
+  const laneNames = [];
+  for (const n of nodes) { const l = n.lane || "Sin asignar"; if (!laneNames.includes(l)) laneNames.push(l); }
+  const laneOf = new Map(nodes.map(n => [n.id, n.lane || "Sin asignar"]));
+  const outs = new Map(nodes.map(n => [n.id, []]));
+  for (const f of flows) outs.get(f.from).push(f);
+
+  const back = new Set(), vst = new Map();
+  const dfs = id => { vst.set(id, 1); for (const f of outs.get(id)) { const s = vst.get(f.to) || 0; if (s === 1) back.add(f.index); else if (s === 0) dfs(f.to); } vst.set(id, 2); };
+  for (const n of nodes.filter(x => x.type === "startEvent")) if (!vst.get(n.id)) dfs(n.id);
+  for (const n of nodes) if (!vst.get(n.id)) dfs(n.id);
+
+  const forward = flows.filter(f => !back.has(f.index));
+  const indeg = new Map(nodes.map(n => [n.id, 0]));
+  for (const f of forward) indeg.set(f.to, indeg.get(f.to) + 1);
+  const queue = nodes.filter(n => indeg.get(n.id) === 0).map(n => n.id);
+  const layer = new Map(nodes.map(n => [n.id, 0])), topo = [];
+  while (queue.length) {
+    const id = queue.shift(); topo.push(id);
+    for (const f of outs.get(id)) {
+      if (back.has(f.index)) continue;
+      layer.set(f.to, Math.max(layer.get(f.to), layer.get(id) + 1));
+      indeg.set(f.to, indeg.get(f.to) - 1);
+      if (indeg.get(f.to) === 0) queue.push(f.to);
+    }
+  }
+  for (const n of nodes) if (!topo.includes(n.id)) topo.push(n.id);
+
+  const row = new Map(), occupied = new Set();
+  for (const id of topo) {
+    const ln = laneOf.get(id), L = layer.get(id);
+    const preds = forward.filter(f => f.to === id && row.has(f.from));
+    const sameLn = preds.find(f => laneOf.get(f.from) === ln);
+    const pref = sameLn ? row.get(sameLn.from) : 0;
+    let r = pref;
+    for (let d = 0; d < 30; d++) {
+      const free = (d === 0 ? [pref] : [pref + d, pref - d]).find(c => c >= 0 && !occupied.has(`${ln}|${L}|${c}`));
+      if (free !== undefined) { r = free; break; }
+    }
+    row.set(id, r); occupied.add(`${ln}|${L}|${r}`);
+  }
+
+  const POOL_X = 36, POOL_Y = 36, POOL_HDR = 34, LANE_HDR = 34, COL_W = 205, ROW_H = model.isTechnicalProjection ? 175 : 152, LANE_PAD = 18, FIRST_X = 48;
+  const rowsPerLane = new Map(laneNames.map(l => [l, 1]));
+  for (const n of nodes) rowsPerLane.set(laneOf.get(n.id), Math.max(rowsPerLane.get(laneOf.get(n.id)), (row.get(n.id) || 0) + 1));
+  const maxLayer = Math.max(0, ...layer.values());
+  const contentX = POOL_X + POOL_HDR + LANE_HDR + FIRST_X;
+  const poolW = contentX - POOL_X + (maxLayer + 1) * COL_W + 40;
+  const laneTop = new Map(), lanes = [];
+  let y = POOL_Y;
+  for (const l of laneNames) { const h = rowsPerLane.get(l) * ROW_H + LANE_PAD * 2; laneTop.set(l, y); lanes.push({ id: l, name: l, box: { x: POOL_X + POOL_HDR, y, w: poolW - POOL_HDR, h } }); y += h; }
+  const pool = { x: POOL_X, y: POOL_Y, w: poolW, h: y - POOL_Y };
+
+  const nodeBoxes = new Map();
+  const centerOf = id => ({ x: contentX + layer.get(id) * COL_W + 66, y: laneTop.get(laneOf.get(id)) + LANE_PAD + row.get(id) * ROW_H + ROW_H / 2 - (model.isTechnicalProjection ? 12 : 0) });
+  const rowBottomOf = id => laneTop.get(laneOf.get(id)) + LANE_PAD + (row.get(id) + 1) * ROW_H;
+  for (const n of nodes) { const c = centerOf(n.id), s = sizeOfNode(n.type); nodeBoxes.set(n.id, { x: c.x - s.w / 2, y: c.y - s.h / 2, w: s.w, h: s.h, cx: c.x, cy: c.y }); }
+
+  const edges = []; let loopIdx = 0;
+  for (const f of flows) {
+    const s = nodeBoxes.get(f.from), t = nodeBoxes.get(f.to), isCrossLane = laneOf.get(f.from) !== laneOf.get(f.to);
+    let pts;
+    if (back.has(f.index) || t.cx <= s.cx) {
+      const ch = Math.max(rowBottomOf(f.from), rowBottomOf(f.to)) - 10 - (loopIdx++ % 3) * 8;
+      pts = [{ x: s.cx, y: s.y + s.h }, { x: s.cx, y: ch }, { x: t.cx, y: ch }, { x: t.cx, y: t.y + t.h }];
+    } else if (Math.abs(s.cy - t.cy) < 2) {
+      pts = [{ x: s.x + s.w, y: s.cy }, { x: t.x, y: t.cy }];
+    } else {
+      const down = t.cy > s.cy, srcNode = nodes.find(n => n.id === f.from);
+      pts = (srcNode && srcNode.type === "exclusiveGateway")
+        ? [{ x: s.cx, y: down ? s.y + s.h : s.y }, { x: s.cx, y: t.cy }, { x: t.x, y: t.cy }]
+        : [{ x: s.x + s.w, y: s.cy }, { x: s.x + s.w + 26, y: s.cy }, { x: s.x + s.w + 26, y: t.cy }, { x: t.x, y: t.cy }];
+    }
+    edges.push({ ...f, pts, isBack: back.has(f.index), isCrossLane });
+  }
+  return { pool, lanes, nodeBoxes, edges, width: poolW + 80, height: pool.h + 80 };
+}
+
+function toBpmnXml(proc) {
+  const esc = s => String(s || "").replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const layout = layoutModel(proc);
+  const tagMap = { startEvent: "startEvent", endEvent: "endEvent", intermediateEvent: "intermediateCatchEvent", userTask: "userTask", serviceTask: "serviceTask", manualTask: "manualTask", exclusiveGateway: "exclusiveGateway", subProcess: "subProcess" };
+  const lanesXml = layout.lanes.map((l, i) => `      <bpmn:lane id="Lane_${i + 1}" name="${esc(l.name)}">\n${proc.nodes.filter(n => (n.lane || "Sin asignar") === l.name).map(n => `        <bpmn:flowNodeRef>N_${n.id}</bpmn:flowNodeRef>`).join("\n")}\n      </bpmn:lane>`).join("\n");
+  const nodesXml = proc.nodes.map(n => `    <bpmn:${tagMap[n.type] || "task"} id="N_${n.id}" name="${esc(n.name)}">${n.evidence ? `<bpmn:documentation>${esc(n.evidence)}</bpmn:documentation>` : ""}</bpmn:${tagMap[n.type] || "task"}>`).join("\n");
+  const flowsXml = proc.flows.map((f, i) => `    <bpmn:sequenceFlow id="Flow_${f.from}__${f.to}_${i}"${f.label ? ` name="${esc(f.label)}"` : ""} sourceRef="N_${f.from}" targetRef="N_${f.to}" />`).join("\n");
+  const shapes = [
+    `      <bpmndi:BPMNShape id="Participant_1_di" bpmnElement="Participant_1" isHorizontal="true"><dc:Bounds x="${Math.round(layout.pool.x)}" y="${Math.round(layout.pool.y)}" width="${Math.round(layout.pool.w)}" height="${Math.round(layout.pool.h)}" /></bpmndi:BPMNShape>`,
+    ...layout.lanes.map((l, i) => `      <bpmndi:BPMNShape id="Lane_${i + 1}_di" bpmnElement="Lane_${i + 1}" isHorizontal="true"><dc:Bounds x="${Math.round(l.box.x)}" y="${Math.round(l.box.y)}" width="${Math.round(l.box.w)}" height="${Math.round(l.box.h)}" /></bpmndi:BPMNShape>`),
+    ...proc.nodes.map(n => { const b = layout.nodeBoxes.get(n.id); return `      <bpmndi:BPMNShape id="N_${n.id}_di" bpmnElement="N_${n.id}"><dc:Bounds x="${Math.round(b.x)}" y="${Math.round(b.y)}" width="${Math.round(b.w)}" height="${Math.round(b.h)}" /></bpmndi:BPMNShape>`; }),
+    ...layout.edges.map((e, i) => `      <bpmndi:BPMNEdge id="Flow_${e.from}__${e.to}_${i}_di" bpmnElement="Flow_${e.from}__${e.to}_${i}">${e.pts.map(p => `<di:waypoint x="${Math.round(p.x)}" y="${Math.round(p.y)}" />`).join("")}</bpmndi:BPMNEdge>`)
+  ].join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Defs_${proc.id}" targetNamespace="http://portal/bpmn">\n  <bpmn:collaboration id="Collab_1"><bpmn:participant id="Participant_1" name="${esc(proc.name)}" processRef="Proc_${proc.id}" /></bpmn:collaboration>\n  <bpmn:process id="Proc_${proc.id}" name="${esc(proc.name)}" isExecutable="false"><bpmn:laneSet id="LS_1">\n${lanesXml}\n    </bpmn:laneSet>\n${nodesXml}\n${flowsXml}\n  </bpmn:process>\n  <bpmndi:BPMNDiagram id="Diag_1"><bpmndi:BPMNPlane id="Pl_1" bpmnElement="Collab_1">\n${shapes}\n  </bpmndi:BPMNPlane></bpmndi:BPMNDiagram>\n</bpmn:definitions>`;
+}
+
+const firstExecProc = Object.values(PROCESSES).find(p => !p.isParent)?.id || Object.keys(PROCESSES)[0];
+const state = {
+  mode: "nivel0", sidebarTab: "procesos",
+  selectedMacro: META.defaultMacro || MACROPROCESSES[0]?.id,
+  procId: Object.keys(PROCESSES)[0], viewMode: "funcional", selectedNodeId: null,
+  impactView: "network", // "network" | "columns"
+  impactFocus: META.defaultImpact || firstExecProc, impactLayers: { data: true, event: true },
+  netPreset: "completa",
+  netNodes: { macro: true, proc: true, data: true, event: true },
+  netEdges: { hierarchy: true, macroDep: true, procDep: true, dataFlow: true, eventFlow: true },
+  netSelectedId: null, netHops: 1,
+  netZoom: 0.85, netPanX: 0, netPanY: 0,
+  catalogKind: "data", catalogId: Object.keys(DATA_CATALOG)[0],
+  roleFilter: "ALL", confirmedOnly: false, historyStack: [], jumpOrigin: null,
+  zoom: 1, panX: 0, panY: 0, lastLayout: null,
+  drawer: null
+};
+
+const $ = id => document.getElementById(id);
+const isCompact = () => window.innerWidth <= 1024;
+$("brand-title").textContent = META.brand;
+$("brand-badge").textContent = META.badge;
+document.title = META.brand;
+
+function setDrawer(which) {
+  state.drawer = which;
+  $("sidebar").classList.toggle("open", which === "sidebar");
+  $("inspector").classList.toggle("open", which === "inspector");
+  $("drawer-backdrop").classList.toggle("open", !!which);
+}
+function closeDrawers() { setDrawer(null); }
+
+function showToast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(showToast._t); showToast._t = setTimeout(() => t.classList.remove("show"), 2500); }
+function statusDotClass(st) { return !st ? "dot-vigente" : st.includes("Transitorio") ? "dot-transitorio" : st.includes("implementación") ? "dot-impl" : st.includes("brecha") ? "dot-brecha" : (st.includes("diseño") || st.includes("Inferido")) ? "dot-diseno" : "dot-vigente"; }
+function statusBadgeClass(st) { return !st ? "st-Vigente" : st.includes("Transitorio") ? "st-Transitorio" : st.includes("implementación") ? "st-Impl" : st.includes("brecha") ? "st-Brecha" : (st.includes("diseño") || st.includes("Inferido")) ? "st-Diseno" : "st-Vigente"; }
+function pushHistory(label) { state.historyStack.push({ label, mode: state.mode, procId: state.procId, viewMode: state.viewMode, nodeId: state.selectedNodeId, catalogKind: state.catalogKind, catalogId: state.catalogId, impactFocus: state.impactFocus, impactView: state.impactView, netSelectedId: state.netSelectedId }); }
+function popHistory() { const p = state.historyStack.pop(); if (!p) return; Object.assign(state, p, { jumpOrigin: null }); closeDrawers(); renderAll(); if (state.mode === "impact" && state.impactView === "network") setTimeout(fitNetwork, 50); }
+function openProcess(procId, opts = {}) {
+  if (opts.fromLabel) pushHistory(opts.fromLabel); else state.historyStack = [];
+  state.mode = "bpmn"; state.procId = procId; state.viewMode = opts.viewMode || (PROCESSES[procId]?.isParent ? "funcional" : state.viewMode);
+  state.selectedNodeId = opts.nodeId || null; state.jumpOrigin = opts.jumpOrigin || null; state.roleFilter = "ALL";
+  closeDrawers();
+  renderAll();
+  setTimeout(() => opts.nodeId ? scrollToNode(opts.nodeId) : fitCanvas(), 60);
+}
+function openCatalog(kind, id, fromLabel) {
+  if (fromLabel) pushHistory(fromLabel);
+  state.mode = "catalog"; state.sidebarTab = "catalogos"; state.catalogKind = kind; state.catalogId = id; state.jumpOrigin = null;
+  closeDrawers();
+  renderAll();
+}
+function openImpact(pid, opts = {}) {
+  state.mode = "impact";
+  if (opts.view) state.impactView = opts.view;
+  if (pid && PROCESSES[pid] && !PROCESSES[pid].isParent) state.impactFocus = pid;
+  if (opts.selectNetId !== undefined) state.netSelectedId = opts.selectNetId;
+  state.jumpOrigin = null;
+  closeDrawers();
+  renderAll();
+  if (state.impactView === "network") setTimeout(fitNetwork, 60);
+}
+function selectMacro(id) {
+  state.selectedMacro = id;
+  renderNivel0();
+  renderInspector();
+  if (isCompact()) setDrawer("inspector");
+}
+function applyNetPreset(preset) {
+  state.netPreset = preset;
+  if (preset === "completa") {
+    state.netNodes = { macro: true, proc: true, data: true, event: true };
+    state.netEdges = { hierarchy: true, macroDep: true, procDep: true, dataFlow: true, eventFlow: true };
+  } else if (preset === "macros") {
+    state.netNodes = { macro: true, proc: false, data: false, event: false };
+    state.netEdges = { hierarchy: false, macroDep: true, procDep: false, dataFlow: false, eventFlow: false };
+  } else if (preset === "procesos_datos") {
+    state.netNodes = { macro: true, proc: true, data: true, event: false };
+    state.netEdges = { hierarchy: true, macroDep: false, procDep: true, dataFlow: true, eventFlow: false };
+  } else if (preset === "eventos") {
+    state.netNodes = { macro: true, proc: true, data: false, event: true };
+    state.netEdges = { hierarchy: true, macroDep: false, procDep: true, dataFlow: false, eventFlow: true };
+  }
+  if (state.netSelectedId) {
+    const n = SYS_NET.nodeMap.get(state.netSelectedId);
+    if (!n || !state.netNodes[n.kind]) state.netSelectedId = null;
+  }
+  renderAll();
+  setTimeout(fitNetwork, 50);
+}
+
+function renderAll() { renderTopbar(); renderSidebar(); renderToolbar(); renderStage(); renderInspector(); }
+
+function renderTopbar() {
+  const parts = [`<button onclick="state.mode='nivel0';state.historyStack=[];closeDrawers();renderAll()">Inicio</button>`];
+  if (state.mode === "nivel0") parts.push(`<span class="sep">/</span><span class="current">Nivel 0</span>`);
+  else if (state.mode === "bpmn") {
+    const p = PROCESSES[state.procId];
+    parts.push(`<span class="sep">/</span><button onclick="state.mode='nivel0';state.selectedMacro='${p.macro}';closeDrawers();renderAll()">${p.macro}</button>`);
+    if (p.parent) parts.push(`<span class="sep">/</span><button onclick="openProcess('${p.parent}')">${p.parent}</button>`);
+    parts.push(`<span class="sep">/</span><span class="current">${p.id} · ${p.name}</span>`);
+  } else if (state.mode === "impact") {
+    const lbl = state.impactView === "network" ? "Red Sistémica" : `Impacto 3 Col. · ${state.impactFocus}`;
+    parts.push(`<span class="sep">/</span><span class="current">Mapa Global · ${lbl}</span>`);
+  } else if (state.mode === "catalog") {
+    const it = state.catalogKind === "data" ? DATA_CATALOG[state.catalogId] : EVENT_CATALOG[state.catalogId];
+    parts.push(`<span class="sep">/</span><span class="current">Catálogos · ${it?.name || ""}</span>`);
+  }
+  $("breadcrumb").innerHTML = parts.join("");
+  $("view-selector").style.display = state.mode === "bpmn" ? "inline-flex" : "none";
+  document.querySelectorAll("#view-selector button").forEach(b => b.classList.toggle("active", b.dataset.view === state.viewMode));
+  $("btn-global-map").classList.toggle("active", state.mode === "impact");
+  $("btn-toggle-inspector").classList.toggle("has-badge", (state.mode === "bpmn" && !!state.selectedNodeId) || (state.mode === "impact" && state.impactView === "network" && !!state.netSelectedId));
+}
+
+function renderSidebar() {
+  document.querySelectorAll(".sidebar-tab").forEach(t => t.classList.toggle("active", t.dataset.stab === state.sidebarTab));
+  const box = $("sidebar-content");
+  if (state.sidebarTab === "procesos") {
+    let html = `<button class="nav-item ${state.mode === "nivel0" ? "active" : ""}" onclick="state.mode='nivel0';state.historyStack=[];closeDrawers();renderAll()"><span>${ICON.map}</span><span class="label">Mapa Nivel 0</span></button>`;
+    html += `<button class="nav-item ${state.mode === "impact" && state.impactView === "network" ? "active" : ""}" onclick="openImpact(state.impactFocus,{view:'network'})"><span>${ICON.net}</span><span class="label">Red Sistémica</span></button>`;
+    for (const lvl of ["ESTRATÉGICOS", "CORE", "SOPORTE"]) {
+      const mList = MACROPROCESSES.filter(m => m.level === lvl && m.active && m.diagrams.length);
+      if (!mList.length) continue;
+      html += `<div class="nav-section-title">${lvl}</div>`;
+      for (const m of mList) {
+        for (const pid of m.diagrams) {
+          const p = PROCESSES[pid]; if (!p) continue;
+          html += `<button class="nav-item ${p.parent ? "sub" : ""} ${state.mode === "bpmn" && state.procId === p.id ? "active" : ""}" onclick="openProcess('${p.id}')"><span class="status-dot ${statusDotClass(p.status)}"></span><span class="label">${p.id} · ${p.name}</span>${p.isParent ? '<span class="count-pill">[+]</span>' : ""}</button>`;
+        }
+      }
+    }
+    box.innerHTML = html;
+  } else {
+    let html = `<div class="nav-section-title">DATOS (${Object.keys(DATA_CATALOG).length})</div>`;
+    for (const d of Object.values(DATA_CATALOG)) {
+      const cnt = new Set((GRAPH_INDEX.dataUsage[d.id] || []).map(x => x.procId)).size;
+      html += `<button class="nav-item ${state.mode === "catalog" && state.catalogKind === "data" && state.catalogId === d.id ? "active" : ""}" onclick="openCatalog('data','${d.id}')"><span>${d.kind === "store" ? ICON.data : ICON.doc}</span><span class="label">${d.name}</span><span class="count-pill">${cnt}</span></button>`;
+    }
+    html += `<div class="nav-section-title">EVENTOS (${Object.keys(EVENT_CATALOG).length})</div>`;
+    for (const e of Object.values(EVENT_CATALOG)) {
+      const cnt = new Set((GRAPH_INDEX.eventUsage[e.id] || []).map(x => x.procId)).size;
+      html += `<button class="nav-item ${state.mode === "catalog" && state.catalogKind === "event" && state.catalogId === e.id ? "active" : ""}" onclick="openCatalog('event','${e.id}')"><span>${ICON.event}</span><span class="label">${e.name.replace("EV_","")}</span><span class="count-pill">${cnt}</span></button>`;
+    }
+    box.innerHTML = html;
+  }
+  $("quick-data-list").innerHTML = (META.quickDataIds || []).filter(id => DATA_CATALOG[id]).map(id => {
+    const d = DATA_CATALOG[id], cnt = new Set((GRAPH_INDEX.dataUsage[id] || []).map(x => x.procId)).size;
+    return `<button class="quick-data-btn" onclick="openCatalog('data','${id}')"><span>${d.name}</span><span class="tag-mini">${cnt} proc.</span></button>`;
+  }).join("");
+}
+
+function renderToolbar() {
+  const tb = $("canvas-toolbar");
+  if (state.mode === "impact") {
+    tb.style.display = "flex";
+    const switcher = `<div class="segmented">
+      <button class="${state.impactView === "network" ? "active" : ""}" onclick="state.impactView='network';renderAll();setTimeout(fitNetwork,50);">${ICON.net} Red Sistémica</button>
+      <button class="${state.impactView === "columns" ? "active" : ""}" onclick="state.impactView='columns';renderAll();">⇆ Impacto 3 Columnas</button>
+    </div>`;
+    if (state.impactView === "network") {
+      $("toolbar-left").innerHTML = switcher + `<div class="subflow-pills">
+        <button class="subflow-pill ${state.netPreset === "completa" ? "active" : ""}" onclick="applyNetPreset('completa')">Completa</button>
+        <button class="subflow-pill ${state.netPreset === "macros" ? "active" : ""}" onclick="applyNetPreset('macros')">Macroprocesos</button>
+        <button class="subflow-pill ${state.netPreset === "procesos_datos" ? "active" : ""}" onclick="applyNetPreset('procesos_datos')">Procesos y Datos</button>
+        <button class="subflow-pill ${state.netPreset === "eventos" ? "active" : ""}" onclick="applyNetPreset('eventos')">Eventos</button>
+      </div>`;
+      $("toolbar-right").innerHTML = `
+        <select class="select-ctrl" id="net-hops-ctrl" title="Grado de resaltado al seleccionar un nodo">
+          <option value="1" ${state.netHops === 1 ? "selected" : ""}>Resaltar: Vecinos (1 salto)</option>
+          <option value="2" ${state.netHops === 2 ? "selected" : ""}>Resaltar: Extendido (2 saltos)</option>
+        </select>
+        <div class="zoom-group"><button id="nz-out" aria-label="Alejar">−</button><span id="nz-pct">${Math.round(state.netZoom * 100)}%</span><button id="nz-in" aria-label="Acercar">+</button><button id="nz-fit">Ajustar</button></div>
+        <button class="btn ghost small" id="btn-net-reset" title="Restaurar posiciones iniciales">Reordenar</button>`;
+      $("net-hops-ctrl").onchange = e => { state.netHops = Number(e.target.value); renderNetworkStage(); renderInspector(); };
+      $("nz-out").onclick = () => zoomNetAroundCenter(state.netZoom * 0.85);
+      $("nz-in").onclick = () => zoomNetAroundCenter(state.netZoom * 1.18);
+      $("nz-fit").onclick = fitNetwork;
+      $("btn-net-reset").onclick = () => {
+        const fresh = computeInitialNetworkPositions();
+        for (const [k, v] of fresh.entries()) NET_POS.set(k, v);
+        renderNetworkStage();
+        setTimeout(fitNetwork, 30);
+        showToast("Red reordenada");
+      };
+    } else {
+      const execProcs = Object.values(PROCESSES).filter(p => !p.isParent);
+      $("toolbar-left").innerHTML = switcher;
+      $("toolbar-right").innerHTML = `<select class="select-ctrl" id="impact-focus-sel">${execProcs.map(p => `<option value="${p.id}" ${p.id === state.impactFocus ? "selected" : ""}>Foco: ${p.id} · ${p.name}</option>`).join("")}</select>`;
+      $("impact-focus-sel").onchange = e => openImpact(e.target.value, { view: "columns" });
+    }
+    return;
+  }
+
+  if (state.mode !== "bpmn") { tb.style.display = "none"; return; }
+  tb.style.display = "flex";
+  const proc = PROCESSES[state.procId];
+  let left = state.historyStack.length ? `<button class="return-pill" onclick="popHistory()">← Volver a ${state.historyStack[state.historyStack.length - 1].label}</button>` : "";
+  if (proc.siblings && proc.siblings.length > 1) {
+    left += `<div class="subflow-pills">` + proc.siblings.map(sid => `<button class="subflow-pill ${sid === proc.id ? "active" : ""}" onclick="openProcess('${sid}',{viewMode:'${state.viewMode}'})">${PROCESSES[sid].isParent ? sid + " [+]" : sid}</button>`).join("") + `</div>`;
+  }
+  $("toolbar-left").innerHTML = left;
+  const roles = [...new Set(proc.nodes.map(n => n.lane).filter(Boolean))];
+  $("toolbar-right").innerHTML = `
+    <select class="select-ctrl" id="role-filter"><option value="ALL">Foco por rol: Todos</option>${roles.map(r => `<option value="${r}" ${state.roleFilter === r ? "selected" : ""}>${r}</option>`).join("")}</select>
+    <label class="toggle-label"><input type="checkbox" id="chk-confirmed" ${state.confirmedOnly ? "checked" : ""} />Solo confirmada</label>
+    <div class="zoom-group"><button id="z-out" aria-label="Alejar">−</button><span id="z-pct">${Math.round(state.zoom * 100)}%</span><button id="z-in" aria-label="Acercar">+</button><button id="z-fit">Ajustar</button></div>
+    <button class="btn ghost small" id="btn-exp-bpmn">Exportar .bpmn</button>
+    <button class="btn ghost small" id="btn-exp-svg">SVG</button>`;
+  $("role-filter").onchange = e => { state.roleFilter = e.target.value; renderBpmnStage(); };
+  $("chk-confirmed").onchange = e => { state.confirmedOnly = e.target.checked; renderBpmnStage(); };
+  $("z-out").onclick = () => zoomAroundCenter(state.zoom * 0.85);
+  $("z-in").onclick = () => zoomAroundCenter(state.zoom * 1.18);
+  $("z-fit").onclick = fitCanvas;
+  $("btn-exp-bpmn").onclick = () => { dl(`${proc.id}_${state.viewMode}.bpmn`, toBpmnXml(projectModel(proc, state.viewMode)), "application/xml"); showToast("Exportado .bpmn"); };
+  $("btn-exp-svg").onclick = () => { const s = document.querySelector(".bpmn-svg"); if (s) { dl(`${proc.id}.svg`, s.outerHTML, "image/svg+xml"); showToast("Exportado .svg"); } };
+}
+function dl(name, content, type) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([content], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 500); }
+
+function renderStage() {
+  if (state.mode === "nivel0") renderNivel0();
+  else if (state.mode === "bpmn") renderBpmnStage();
+  else if (state.mode === "impact") {
+    if (state.impactView === "network") renderNetworkStage();
+    else renderImpactStage();
+  }
+  else if (state.mode === "catalog") renderCatalogStage();
+}
+
+function renderNivel0() {
+  const renderBand = lvl => {
+    const items = MACROPROCESSES.filter(m => m.level === lvl);
+    if (!items.length) return "";
+    const trans = items.filter(m => m.transversal), norm = items.filter(m => !m.transversal);
+    const card = (m, cls = "") => `<div class="n0-card ${m.active ? "" : "dimmed"} ${state.selectedMacro === m.id ? "selected" : ""} ${cls}" onclick="selectMacro('${m.id}')" ondblclick="${m.active && m.diagrams.length ? `openProcess('${m.diagrams[0]}')` : `showToast('${m.id} opera de forma informal · Requiere levantamiento')`}"><span class="n0-card-pill">${m.badge}</span><div class="n0-card-code">${m.id}</div><div class="n0-card-name">${m.name}</div></div>`;
+    return `<div class="n0-band"><div class="n0-band-label">${lvl}</div><div class="n0-band-body">${trans.length ? `<div class="n0-row">${trans.map(m => card(m, "n0-transversal")).join("")}</div>` : ""}<div class="n0-row">${norm.map(m => card(m)).join("")}</div></div></div>`;
+  };
+  $("stage").innerHTML = `<div class="stage-scroll"><div class="n0-container"><div class="n0-header"><h1 class="n0-title">Mapa de Macroprocesos (Nivel 0)</h1><span class="n0-sub">${META.subtitle}</span></div><div class="n0-board">${["ESTRATÉGICOS", "CORE", "SOPORTE"].map(renderBand).join("")}</div><div class="n0-flow-hint">${(META.flowHints || []).map(h => `<span>${h}</span>`).join("")}</div></div></div>`;
+}
+
+function wrapText(str, max) {
+  const words = String(str || "").split(/\s+/), lines = []; let cur = "";
+  for (const w of words) { if ((cur + " " + w).trim().length > max && cur) { lines.push(cur); cur = w; } else cur = (cur + " " + w).trim(); }
+  if (cur) lines.push(cur);
+  return lines.slice(0, 3);
+}
+
+function getCrossBadge(procId, n) {
+  if (n.type === "subProcess" && n.target) return `Abrir ${n.target} [+]`;
+  for (const d of (n.data || [])) {
+    const others = new Set((GRAPH_INDEX.dataUsage[d.id] || []).filter(x => x.procId !== procId).map(x => x.procId));
+    if (others.size > 0) return `${DATA_CATALOG[d.id]?.name || d.id} · ${others.size} proc.`;
+  }
+  for (const e of (n.events || [])) {
+    if (e.op === "Emite") {
+      const t = [...new Set((GRAPH_INDEX.eventUsage[e.id] || []).filter(x => x.op === "Escucha" && x.procId !== procId).map(x => x.procId))];
+      if (t.length) return `→ ${t.slice(0, 2).join(", ")}`;
+    }
+  }
+  return null;
+}
+
+// === GESTOS TÁCTILES + MOUSE PARA BPMN ===
+const gesture = { pointers: new Map(), panStart: null, pinchStart: null, moved: false, wasPinch: false, suppressClickUntil: 0 };
+
+function applyTransform() {
+  const w = $("bpmn-world");
+  if (w) w.setAttribute("transform", `translate(${state.panX},${state.panY}) scale(${state.zoom})`);
+  if ($("z-pct")) $("z-pct").textContent = `${Math.round(state.zoom * 100)}%`;
+}
+function zoomAtPoint(newZoom, clientX, clientY) {
+  const vp = $("bpmn-viewport"), clamped = Math.max(0.3, Math.min(2.4, newZoom));
+  if (!vp) { state.zoom = clamped; applyTransform(); return; }
+  const rect = vp.getBoundingClientRect(), px = clientX - rect.left, py = clientY - rect.top;
+  const wx = (px - state.panX) / state.zoom, wy = (py - state.panY) / state.zoom;
+  state.zoom = clamped; state.panX = px - wx * clamped; state.panY = py - wy * clamped;
+  applyTransform();
+}
+function zoomAroundCenter(newZoom) {
+  const vp = $("bpmn-viewport"); if (!vp) { setZoom(newZoom); return; }
+  const r = vp.getBoundingClientRect(); zoomAtPoint(newZoom, r.left + r.width / 2, r.top + r.height / 2);
+}
+
+function bindBpmnGestures(vp) {
+  gesture.pointers.clear(); gesture.panStart = null; gesture.pinchStart = null; gesture.moved = false; gesture.wasPinch = false;
+  vp.addEventListener("wheel", e => { e.preventDefault(); zoomAtPoint(state.zoom * (e.deltaY < 0 ? 1.12 : 0.89), e.clientX, e.clientY); }, { passive: false });
+  vp.addEventListener("pointerdown", e => {
+    if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+    if (e.target.closest(".mobile-node-bar")) return;
+    gesture.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (gesture.pointers.size === 1) {
+      gesture.moved = false; gesture.wasPinch = false; gesture.pinchStart = null;
+      gesture.panStart = { x: e.clientX, y: e.clientY, panX: state.panX, panY: state.panY };
+    } else if (gesture.pointers.size === 2) {
+      const pts = [...gesture.pointers.values()], rect = vp.getBoundingClientRect();
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+      const midX = (pts[0].x + pts[1].x) / 2 - rect.left, midY = (pts[0].y + pts[1].y) / 2 - rect.top;
+      gesture.wasPinch = true; gesture.moved = true; gesture.panStart = null;
+      gesture.pinchStart = { dist, midX, midY, zoom: state.zoom, panX: state.panX, panY: state.panY };
+    }
+  });
+  vp.addEventListener("pointermove", e => {
+    if (!gesture.pointers.has(e.pointerId)) return;
+    gesture.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (gesture.pointers.size === 2 && gesture.pinchStart) {
+      const pts = [...gesture.pointers.values()], rect = vp.getBoundingClientRect();
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+      const curMidX = (pts[0].x + pts[1].x) / 2 - rect.left, curMidY = (pts[0].y + pts[1].y) / 2 - rect.top;
+      const ps = gesture.pinchStart, newZoom = Math.max(0.3, Math.min(2.4, ps.zoom * (dist / ps.dist)));
+      const worldX = (ps.midX - ps.panX) / ps.zoom, worldY = (ps.midY - ps.panY) / ps.zoom;
+      state.zoom = newZoom; state.panX = curMidX - worldX * newZoom; state.panY = curMidY - worldY * newZoom;
+      applyTransform(); return;
+    }
+    if (gesture.pointers.size === 1 && gesture.panStart) {
+      const dx = e.clientX - gesture.panStart.x, dy = e.clientY - gesture.panStart.y;
+      if (!gesture.moved && Math.hypot(dx, dy) > 6) { gesture.moved = true; vp.classList.add("panning"); try { vp.setPointerCapture(e.pointerId); } catch (_) {} }
+      if (gesture.moved) { state.panX = gesture.panStart.panX + dx; state.panY = gesture.panStart.panY + dy; applyTransform(); }
+    }
+  });
+  const endPointer = e => {
+    if (!gesture.pointers.has(e.pointerId)) return;
+    gesture.pointers.delete(e.pointerId);
+    if (gesture.moved || gesture.wasPinch) gesture.suppressClickUntil = Date.now() + 260;
+    if (gesture.pointers.size === 1) {
+      const [rem] = gesture.pointers.values();
+      gesture.pinchStart = null; gesture.panStart = { x: rem.x, y: rem.y, panX: state.panX, panY: state.panY };
+    } else if (gesture.pointers.size === 0) {
+      gesture.panStart = null; gesture.pinchStart = null; vp.classList.remove("panning");
+    }
+  };
+  vp.addEventListener("pointerup", endPointer);
+  vp.addEventListener("pointercancel", endPointer);
+}
+
+function renderBpmnStage() {
+  const rawProc = PROCESSES[state.procId], model = projectModel(rawProc, state.viewMode), layout = layoutModel(model);
+  state.lastLayout = layout;
+  let focusSet = null;
+  if (state.roleFilter !== "ALL") {
+    focusSet = new Set();
+    for (const n of model.nodes) if ((n.origRole || n.lane) === state.roleFilter) {
+      focusSet.add(n.id);
+      for (const f of model.flows) { if (f.from === n.id) focusSet.add(f.to); if (f.to === n.id) focusSet.add(f.from); }
+    }
+  }
+  let svg = `<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/></marker><marker id="arr-int" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0E5A66"/></marker><marker id="arr-data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#A3366F"/></marker></defs>`;
+  svg += `<rect x="${layout.pool.x}" y="${layout.pool.y}" width="${layout.pool.w}" height="${layout.pool.h}" rx="4" fill="#fff" stroke="#94a3b8" stroke-width="1.5"/>`;
+  svg += `<rect x="${layout.pool.x}" y="${layout.pool.y}" width="34" height="${layout.pool.h}" fill="#E2EFF1" stroke="#94a3b8" stroke-width="1.5"/>`;
+  svg += `<text x="${layout.pool.x + 17}" y="${layout.pool.y + layout.pool.h / 2}" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 ${layout.pool.x + 17} ${layout.pool.y + layout.pool.h / 2})" font-size="12" font-weight="700" fill="#0A444D">${model.isTechnicalProjection ? "SISTEMAS · " : ""}${model.id} · ${model.name}</text>`;
+  for (const l of layout.lanes) {
+    svg += `<rect x="${l.box.x}" y="${l.box.y}" width="${l.box.w}" height="${l.box.h}" fill="none" stroke="#cbd5e1"/><rect x="${l.box.x}" y="${l.box.y}" width="34" height="${l.box.h}" fill="#f8fafc" stroke="#cbd5e1"/><text x="${l.box.x + 17}" y="${l.box.y + l.box.h / 2}" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 ${l.box.x + 17} ${l.box.y + l.box.h / 2})" font-size="11" font-weight="600" fill="#334155">${l.name.slice(0, 22)}</text>`;
+  }
+  for (const e of layout.edges) {
+    const faded = focusSet && (!focusSet.has(e.from) || !focusSet.has(e.to)), isInt = model.isTechnicalProjection && e.isCrossLane;
+    svg += `<g class="bpmn-edge ${faded ? "faded" : ""}"><path d="${e.pts.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`).join(" ")}" fill="none" stroke="${isInt ? "#0E5A66" : "#475569"}" stroke-width="${isInt ? 2 : 1.5}" ${e.isBack ? 'stroke-dasharray="5,3"' : ""} marker-end="url(#${isInt ? "arr-int" : "arr"})"/>`;
+    if (e.label) {
+      const p0 = e.pts[0], p1 = e.pts[1], lx = p0.x === p1.x ? p0.x + 8 : (p0.x + p1.x) / 2, ly = p0.x === p1.x ? (p1.y > p0.y ? p0.y + 18 : p0.y - 10) : p0.y - 8;
+      svg += `<text x="${lx}" y="${ly}" text-anchor="${p0.x === p1.x ? "start" : "middle"}" font-size="10.5" font-weight="600" fill="#0E5A66">${e.label}</text>`;
+    }
+    svg += `</g>`;
+  }
+  for (const n of model.nodes) {
+    const b = layout.nodeBoxes.get(n.id), isSel = state.selectedNodeId === n.id, isUnc = n.status === "Solo diseño" || n.status === "Inferido";
+    const faded = (focusSet && !focusSet.has(n.id)) || (state.confirmedOnly && isUnc);
+    const sc = isSel ? "#0E5A66" : n.status === "Transitorio" ? "#c0392b" : n.status === "Vigente con brecha" ? "#A3366F" : n.status === "En implementación" ? "#6b46c1" : "#334155";
+    const dash = isUnc ? 'stroke-dasharray="5,3"' : "";
+    svg += `<g class="bpmn-node ${faded ? "faded" : ""}" data-nid="${n.id}">`;
+    if (n.type === "startEvent" || n.type === "endEvent" || n.type === "intermediateEvent") {
+      svg += `<circle cx="${b.cx}" cy="${b.cy}" r="18" fill="${n.type === "startEvent" ? "#f0fdf4" : "#fef2f2"}" stroke="${sc}" stroke-width="${n.type === "endEvent" ? 3.2 : 1.6}" ${dash}/>`;
+      wrapText(n.name, 16).forEach((ln, i) => svg += `<text x="${b.cx}" y="${b.y + b.h + 13 + i * 12}" text-anchor="middle" font-size="10.5">${ln}</text>`);
+    } else if (n.type === "exclusiveGateway") {
+      svg += `<polygon points="${b.cx},${b.y} ${b.x + b.w},${b.cy} ${b.cx},${b.y + b.h} ${b.x},${b.cy}" fill="#F7F9FA" stroke="${sc}" stroke-width="1.8"/><path d="M ${b.cx - 7} ${b.cy - 7} L ${b.cx + 7} ${b.cy + 7} M ${b.cx + 7} ${b.cy - 7} L ${b.cx - 7} ${b.cy + 7}" stroke="#334155" stroke-width="2.2"/>`;
+      if (n.name) wrapText(n.name, 18).forEach((ln, i, arr) => svg += `<text x="${b.cx}" y="${b.y - 8 - (arr.length - 1 - i) * 12}" text-anchor="middle" font-size="10.5" font-weight="600">${ln}</text>`);
+    } else {
+      if (isSel) svg += `<rect x="${b.x - 4}" y="${b.y - 4}" width="${b.w + 8}" height="${b.h + 8}" rx="11" fill="none" stroke="#0E5A66" stroke-width="3" opacity="0.35"/>`;
+      svg += `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="8" fill="${n.type === "subProcess" ? "#f4f9fa" : "#fff"}" stroke="${sc}" stroke-width="${isSel ? 2.4 : 1.6}" ${dash}/>`;
+      const mk = n.type === "userTask" ? '<circle cx="6" cy="4" r="2.6"/><path d="M1.2 11.5c0-2.8 2.1-4.4 4.8-4.4s4.8 1.6 4.8 4.4z"/>' : n.type === "serviceTask" ? '<circle cx="6" cy="6" r="2"/><path d="M6 .8v2M6 9.2v2M.8 6h2M9.2 6h2M2.3 2.3l1.4 1.4M8.3 8.3l1.4 1.4M2.3 9.7l1.4-1.4M8.3 3.7l1.4-1.4"/>' : n.type === "manualTask" ? '<path d="M1.5 7V4.5h1.6V2.2h1.6v-.4h1.6v.4h1.6v1.5h1.5v4.6C9.4 10.4 8 11.6 6 11.6H4.5C2.6 11.6 1.5 10 1.5 8z"/>' : "";
+      if (mk) svg += `<g transform="translate(${b.x + 7},${b.y + 6})" fill="none" stroke="#475569" stroke-width="1.1" stroke-linejoin="round">${mk}</g>`;
+      wrapText(n.name, 18).forEach((ln, i, arr) => svg += `<text x="${b.cx}" y="${b.cy - ((arr.length - 1) * 13) / 2 + 2 + i * 13}" text-anchor="middle" font-size="11.5" font-weight="600">${ln}</text>`);
+      if (n.type === "subProcess") svg += `<rect x="${b.cx - 8}" y="${b.y + b.h - 17}" width="16" height="14" rx="2" fill="#fff" stroke="#0E5A66"/><text x="${b.cx}" y="${b.y + b.h - 6}" text-anchor="middle" font-size="12" font-weight="700" fill="#0E5A66">+</text>`;
+      if (model.isTechnicalProjection && n.data && n.data.length && DATA_CATALOG[n.data[0].id]) {
+        const d0 = DATA_CATALOG[n.data[0].id], dx = b.cx, dy = b.y + b.h + 30;
+        svg += `<line x1="${dx}" y1="${b.y + b.h}" x2="${dx}" y2="${dy - 14}" stroke="#A3366F" stroke-width="1.2" stroke-dasharray="3,2" marker-end="url(#arr-data)"/><rect x="${dx - 11}" y="${dy - 12}" width="22" height="18" rx="3" fill="#F8EAF2" stroke="#A3366F"/><text x="${dx}" y="${dy + 17}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#334155">${d0.name.slice(0, 18)}</text>`;
+      }
+    }
+    const badge = (isSel && state.jumpOrigin) ? `← ${state.jumpOrigin.label}` : getCrossBadge(rawProc.id, n);
+    if (badge && n.type !== "exclusiveGateway") {
+      const bw = Math.min(155, badge.length * 6 + 14);
+      svg += `<rect x="${b.cx - bw / 2}" y="${b.y - 20}" width="${bw}" height="17" rx="8.5" fill="#A3366F"/><text x="${b.cx}" y="${b.y - 8}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">${badge.slice(0, 23)}</text>`;
+    }
+    svg += `</g>`;
+  }
+
+  const selNode = state.selectedNodeId ? rawProc.nodes.find(x => x.id === state.selectedNodeId) : null;
+  const showMobBar = isCompact() && !!selNode;
+  const mobBarHtml = showMobBar ? `
+    <div class="mobile-node-bar visible" id="mobile-node-bar">
+      <div class="mobile-node-info">
+        <div class="mobile-node-title"><span class="status-dot ${statusDotClass(selNode.status)}"></span>${selNode.name}</div>
+        <div class="mobile-node-sub">${selNode.id} · ${selNode.lane}${selNode.system ? " · " + selNode.system : ""}</div>
+      </div>
+      <div class="mobile-node-actions">
+        ${selNode.type === "subProcess" && selNode.target ? `<button class="btn small" onclick="openProcess('${selNode.target}',{fromLabel:'${rawProc.id} Padre'})">Abrir ${selNode.target} [+]</button>` : ""}
+        <button class="btn ghost small" onclick="setDrawer('inspector')">Ver ficha</button>
+        <button class="drawer-close" style="width:28px;height:28px;font-size:16px;" onclick="state.selectedNodeId=null;renderBpmnStage();renderInspector();renderTopbar();" aria-label="Deseleccionar">&times;</button>
+      </div>
+    </div>` : "";
+
+  $("stage").innerHTML = `<div class="bpmn-viewport" id="bpmn-viewport">
+    <div class="touch-hint">Arrastra · Pellizca para zoom</div>
+    <svg class="bpmn-svg"><g id="bpmn-world" transform="translate(${state.panX},${state.panY}) scale(${state.zoom})">${svg}</g></svg>
+    <div class="bpmn-legend ${showMobBar ? "shifted" : ""}">
+      <span class="legend-item"><span class="status-dot dot-vigente"></span>Vigente</span>
+      <span class="legend-item"><span class="status-dot dot-brecha"></span>Con brecha</span>
+      <span class="legend-item"><span class="status-dot dot-transitorio"></span>Transitorio</span>
+      <span class="legend-item"><span class="status-dot dot-impl"></span>En implementación</span>
+    </div>
+    ${mobBarHtml}
+  </div>`;
+
+  const vp = $("bpmn-viewport");
+  bindBpmnGestures(vp);
+
+  vp.querySelectorAll(".bpmn-node").forEach(g => {
+    g.onclick = e => {
+      e.stopPropagation();
+      if (Date.now() < gesture.suppressClickUntil) return;
+      const node = model.nodes.find(x => x.id === g.dataset.nid);
+      if (node?.type === "subProcess" && node.phaseTarget) { state.viewMode = "funcional"; renderAll(); setTimeout(fitCanvas, 50); return; }
+      if (node?.type === "subProcess" && node.target && state.selectedNodeId === node.id) { openProcess(node.target, { fromLabel: `${rawProc.id} Padre` }); return; }
+      state.selectedNodeId = g.dataset.nid; state.jumpOrigin = null;
+      renderBpmnStage(); renderInspector(); renderTopbar();
+    };
+    g.ondblclick = e => {
+      e.stopPropagation();
+      const n = model.nodes.find(x => x.id === g.dataset.nid);
+      if (n?.type === "subProcess" && n.target) openProcess(n.target, { fromLabel: `${rawProc.id} Padre` });
+    };
+  });
+  vp.onclick = e => {
+    if (Date.now() < gesture.suppressClickUntil) return;
+    if (e.target.closest(".mobile-node-bar")) return;
+    if (state.selectedNodeId) { state.selectedNodeId = null; renderBpmnStage(); renderInspector(); renderTopbar(); }
+  };
+}
+
+function setZoom(z) { state.zoom = Math.max(0.3, Math.min(2.4, z)); applyTransform(); }
+function fitCanvas() {
+  const vp = $("bpmn-viewport"); if (!vp || !state.lastLayout) return;
+  const r = vp.getBoundingClientRect(); if (!r.width) return;
+  const pad = isCompact() ? 20 : 40;
+  state.zoom = Math.max(0.32, Math.min(1, (r.width - pad) / state.lastLayout.width, (r.height - pad) / state.lastLayout.height));
+  state.panX = Math.max(8, (r.width - state.lastLayout.width * state.zoom) / 2);
+  state.panY = Math.max(8, (r.height - state.lastLayout.height * state.zoom) / 2);
+  applyTransform();
+}
+function scrollToNode(nid) {
+  const vp = $("bpmn-viewport"); if (!vp || !state.lastLayout) return;
+  const b = state.lastLayout.nodeBoxes.get(nid); if (!b) return;
+  const r = vp.getBoundingClientRect();
+  state.zoom = isCompact() ? 0.85 : 1;
+  state.panX = r.width / 2 - b.cx * state.zoom;
+  state.panY = r.height / 2 - b.cy * state.zoom;
+  applyTransform();
+}
+
+// === RED SISTÉMICA INTERACTIVA (NODOS Y ARCOS HETEROGÉNEOS) ===
+function getVisibleNetwork() {
+  const visNodes = SYS_NET.nodes.filter(n => state.netNodes[n.kind]);
+  const visIds = new Set(visNodes.map(n => n.id));
+  const visEdges = SYS_NET.edges.filter(e => state.netEdges[e.kind] && visIds.has(e.from) && visIds.has(e.to));
+  return { visNodes, visIds, visEdges };
+}
+
+function getNetHighlight(visEdges) {
+  if (!state.netSelectedId) return null;
+  const hlNodes = new Set([state.netSelectedId]);
+  const hlEdges = new Set();
+  let frontier = new Set([state.netSelectedId]);
+  for (let hop = 0; hop < state.netHops; hop++) {
+    const next = new Set();
+    for (const e of visEdges) {
+      const hasF = frontier.has(e.from), hasT = frontier.has(e.to);
+      if (hasF || hasT) {
+        hlEdges.add(e.id);
+        if (!hlNodes.has(e.from)) { hlNodes.add(e.from); next.add(e.from); }
+        if (!hlNodes.has(e.to)) { hlNodes.add(e.to); next.add(e.to); }
+      }
+    }
+    frontier = next;
+  }
+  return { hlNodes, hlEdges };
+}
+
+function computeEdgeGeometry(e, pairCountMap) {
+  const n1 = SYS_NET.nodeMap.get(e.from), n2 = SYS_NET.nodeMap.get(e.to);
+  const p1 = NET_POS.get(e.from), p2 = NET_POS.get(e.to);
+  const dx = p2.x - p1.x, dy = p2.y - p1.y;
+  const dist = Math.hypot(dx, dy) || 1;
+  const ux = dx / dist, uy = dy / dist;
+
+  // Desplazamiento perpendicular si hay arcos recíprocos o múltiples entre el mismo par
+  const revKey = `${e.to}|${e.from}`;
+  const hasRev = pairCountMap.has(revKey);
+  const idxInfo = pairCountMap.get(e.id) || { idx: 0, total: 1 };
+  let curve = 0;
+  if (hasRev) curve = 28;
+  else if (idxInfo.total > 1) curve = (idxInfo.idx - (idxInfo.total - 1) / 2) * 32;
+  else if (e.kind === "macroDep") curve = 42;
+  else if (e.kind === "procDep" && !e.sameMacro) curve = 22;
+
+  const nx = -uy, ny = ux;
+  const cx = (p1.x + p2.x) / 2 + nx * curve;
+  const cy = (p1.y + p2.y) / 2 + ny * curve;
+
+  // Recortar inicio y fin en el borde de cada caja
+  const clip = (box, fromX, fromY, toX, toY, pad) => {
+    const vx = toX - fromX, vy = toY - fromY;
+    const hw = box.w / 2 + pad, hh = box.h / 2 + pad;
+    const tx = Math.abs(vx) > 0.001 ? hw / Math.abs(vx) : 1e6;
+    const ty = Math.abs(vy) > 0.001 ? hh / Math.abs(vy) : 1e6;
+    const t = Math.min(tx, ty, 0.48);
+    return { x: fromX + vx * t, y: fromY + vy * t };
+  };
+  const sp = clip(n1, p1.x, p1.y, cx, cy, 3);
+  const ep = clip(n2, p2.x, p2.y, cx, cy, 7);
+  const mx = 0.25 * sp.x + 0.5 * cx + 0.25 * ep.x;
+  const my = 0.25 * sp.y + 0.5 * cy + 0.25 * ep.y;
+  return { d: `M ${sp.x.toFixed(1)} ${sp.y.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${ep.x.toFixed(1)} ${ep.y.toFixed(1)}`, mx, my };
+}
+
+function netEdgeStyle(kind, isHl) {
+  if (kind === "hierarchy") return { stroke: isHl ? "#475569" : "#94a3b8", sw: isHl ? 2.1 : 1.3, dash: "", marker: "narr-hier", baseOp: 0.55 };
+  if (kind === "macroDep") return { stroke: "#0A444D", sw: isHl ? 3.2 : 2.2, dash: "7,4", marker: "narr-macro", baseOp: 0.7 };
+  if (kind === "procDep") return { stroke: "#0E5A66", sw: isHl ? 2.5 : 1.5, dash: "", marker: "narr-proc", baseOp: 0.52 };
+  if (kind === "dataFlow") return { stroke: "#A3366F", sw: isHl ? 2.3 : 1.4, dash: "5,3", marker: "narr-data", baseOp: 0.55 };
+  return { stroke: "#6b46c1", sw: isHl ? 2.4 : 1.5, dash: "2,3", marker: "narr-event", baseOp: 0.62 };
+}
+
+function buildPairCountMap(visEdges) {
+  const m = new Map();
+  for (const e of visEdges) {
+    const k = `${e.from}|${e.to}`;
+    if (!m.has(k)) m.set(k, { idx: 0, total: 0, list: [] });
+    m.get(k).list.push(e.id);
+    m.get(k).total++;
+  }
+  const out = new Map();
+  for (const [k, v] of m.entries()) {
+    v.list.forEach((eid, idx) => out.set(eid, { idx, total: v.total }));
+    out.set(k, v);
+  }
+  return out;
+}
+
+function applyNetTransform() {
+  const w = $("net-world");
+  if (w) w.setAttribute("transform", `translate(${state.netPanX},${state.netPanY}) scale(${state.netZoom})`);
+  if ($("nz-pct")) $("nz-pct").textContent = `${Math.round(state.netZoom * 100)}%`;
+}
+function zoomNetAtPoint(newZoom, clientX, clientY) {
+  const vp = $("net-viewport"), clamped = Math.max(0.32, Math.min(2.2, newZoom));
+  if (!vp) { state.netZoom = clamped; applyNetTransform(); return; }
+  const rect = vp.getBoundingClientRect(), px = clientX - rect.left, py = clientY - rect.top;
+  const wx = (px - state.netPanX) / state.netZoom, wy = (py - state.netPanY) / state.netZoom;
+  state.netZoom = clamped; state.netPanX = px - wx * clamped; state.netPanY = py - wy * clamped;
+  applyNetTransform();
+}
+function zoomNetAroundCenter(newZoom) {
+  const vp = $("net-viewport"); if (!vp) return;
+  const r = vp.getBoundingClientRect(); zoomNetAtPoint(newZoom, r.left + r.width / 2, r.top + r.height / 2);
+}
+function fitNetwork() {
+  const vp = $("net-viewport"); if (!vp) return;
+  const r = vp.getBoundingClientRect(); if (!r.width) return;
+  const { visNodes } = getVisibleNetwork();
+  if (!visNodes.length) return;
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const n of visNodes) {
+    const p = NET_POS.get(n.id);
+    minX = Math.min(minX, p.x - n.w / 2 - 20);
+    maxX = Math.max(maxX, p.x + n.w / 2 + 20);
+    minY = Math.min(minY, p.y - n.h / 2 - 20);
+    maxY = Math.max(maxY, p.y + n.h / 2 + 20);
+  }
+  const bw = Math.max(200, maxX - minX), bh = Math.max(200, maxY - minY);
+  const pad = isCompact() ? 24 : 46;
+  state.netZoom = Math.max(0.35, Math.min(1.15, (r.width - pad * 2) / bw, (r.height - pad * 2 - 36) / bh));
+  state.netPanX = (r.width - bw * state.netZoom) / 2 - minX * state.netZoom;
+  state.netPanY = (r.height - 28 - bh * state.netZoom) / 2 - minY * state.netZoom;
+  applyNetTransform();
+}
+
+function netNodeKindName(n) {
+  if (n.kind === "macro") return n.active ? "Macroproceso" : "Macroproceso (Sin formalizar)";
+  if (n.kind === "proc") return n.isParent ? "Proceso Padre [+]" : n.parent ? "Subproceso" : "Proceso";
+  if (n.kind === "data") return (n.subkind === "store" ? "Base de Datos / Maestro" : "Documento") + (n.isKey ? " · Dato clave ★" : "");
+  return "Evento clave";
+}
+
+function openNetNodeTarget(nid) {
+  const n = SYS_NET.nodeMap.get(nid);
+  if (!n) return;
+  if (n.kind === "proc") openProcess(n.rawId, { fromLabel: "Red Sistémica" });
+  else if (n.kind === "data") openCatalog("data", n.rawId, "Red Sistémica");
+  else if (n.kind === "event") openCatalog("event", n.rawId, "Red Sistémica");
+  else if (n.kind === "macro") {
+    const m = MACROPROCESSES.find(x => x.id === n.rawId);
+    if (m?.active && m.diagrams.length) openProcess(m.diagrams[0], { fromLabel: "Red Sistémica" });
+    else showToast(`${n.rawId} opera de forma informal · Requiere levantamiento`);
+  }
+}
+
+const netGesture = { pointers: new Map(), panStart: null, pinchStart: null, dragNodeId: null, dragNodeStart: null, moved: false, wasPinch: false, suppressClickUntil: 0 };
+
+function updateConnectedEdgesDom(nodeId, visEdges, pairMap) {
+  for (const e of visEdges) {
+    if (e.from !== nodeId && e.to !== nodeId) continue;
+    const g = computeEdgeGeometry(e, pairMap);
+    const pathEl = document.querySelector(`[data-neid="${e.id}"]`);
+    if (pathEl) pathEl.setAttribute("d", g.d);
+    const lblEl = document.querySelector(`[data-nelbl="${e.id}"]`);
+    if (lblEl) lblEl.setAttribute("transform", `translate(${g.mx.toFixed(1)},${g.my.toFixed(1)})`);
+  }
+}
+
+function renderNetworkStage() {
+  const { visNodes, visEdges } = getVisibleNetwork();
+  const hl = getNetHighlight(visEdges);
+  const pairMap = buildPairCountMap(visEdges);
+
+  let svg = `<defs>
+    <marker id="narr-hier" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 2 L 8 5 L 0 8 z" fill="#94a3b8"/></marker>
+    <marker id="narr-macro" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0A444D"/></marker>
+    <marker id="narr-proc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0E5A66"/></marker>
+    <marker id="narr-data" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#A3366F"/></marker>
+    <marker id="narr-event" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#6b46c1"/></marker>
+  </defs>`;
+
+  // Arcos (primero atenuados, luego resaltados encima)
+  const orderedEdges = hl ? [...visEdges.filter(e => !hl.hlEdges.has(e.id)), ...visEdges.filter(e => hl.hlEdges.has(e.id))] : visEdges;
+  let edgeLabelsSvg = "";
+  for (const e of orderedEdges) {
+    const isHl = !hl || hl.hlEdges.has(e.id);
+    const dimmed = hl && !hl.hlEdges.has(e.id);
+    const st = netEdgeStyle(e.kind, hl && isHl);
+    const g = computeEdgeGeometry(e, pairMap);
+    const op = dimmed ? 0.06 : hl ? 0.95 : st.baseOp;
+    svg += `<path class="net-edge ${dimmed ? "dimmed" : ""}" data-neid="${e.id}" d="${g.d}" fill="none" stroke="${st.stroke}" stroke-width="${st.sw}" ${st.dash ? `stroke-dasharray="${st.dash}"` : ""} opacity="${op}" marker-end="url(#${st.marker})"/>`;
+
+    // Mostrar etiqueta compacta en arcos resaltados (o en macroDep en vista Macroprocesos)
+    if ((hl && isHl && e.label) || (!hl && state.netPreset === "macros" && e.kind === "macroDep")) {
+      const txt = e.label.slice(0, 18);
+      const bw = Math.max(36, txt.length * 5.8 + 12);
+      edgeLabelsSvg += `<g class="net-edge-label" data-nelbl="${e.id}" transform="translate(${g.mx.toFixed(1)},${g.my.toFixed(1)})">
+        <rect x="${-bw / 2}" y="-9" width="${bw}" height="17" rx="8.5" fill="#fff" stroke="${st.stroke}" stroke-width="1"/>
+        <text x="0" y="3" text-anchor="middle" font-size="9.5" font-weight="700" fill="${st.stroke}">${txt}</text>
+      </g>`;
+    }
+  }
+  svg += edgeLabelsSvg;
+
+  // Nodos
+  for (const n of visNodes) {
+    const p = NET_POS.get(n.id);
+    const isSel = state.netSelectedId === n.id;
+    const isNeighbor = hl && hl.hlNodes.has(n.id) && !isSel;
+    const dimmed = hl && !hl.hlNodes.has(n.id);
+    const hw = n.w / 2, hh = n.h / 2;
+
+    svg += `<g class="net-node ${dimmed ? "dimmed" : ""}" data-nnid="${n.id}" transform="translate(${p.x.toFixed(1)},${p.y.toFixed(1)})">`;
+    if (isSel) {
+      svg += `<rect x="${-hw - 6}" y="${-hh - 6}" width="${n.w + 12}" height="${n.h + 12}" rx="15" fill="none" stroke="#0E5A66" stroke-width="3.5" opacity="0.38"/>`;
+    } else if (isNeighbor) {
+      svg += `<rect x="${-hw - 4}" y="${-hh - 4}" width="${n.w + 8}" height="${n.h + 8}" rx="13" fill="none" stroke="#A3366F" stroke-width="2" opacity="0.45"/>`;
+    }
+
+    if (n.kind === "macro") {
+      const fill = n.active ? "#0A444D" : "#f8fafc";
+      const stroke = n.active ? "#0f363e" : "#94a3b8";
+      const txtCol = n.active ? "#fff" : "#475569";
+      const subCol = n.active ? "#b8dce3" : "#64707a";
+      svg += `<rect x="${-hw}" y="${-hh}" width="${n.w}" height="${n.h}" rx="12" fill="${fill}" stroke="${stroke}" stroke-width="${isSel ? 2.6 : 1.8}" ${n.active ? "" : 'stroke-dasharray="5,3"'}/>`;
+      svg += `<text x="0" y="-7" text-anchor="middle" font-size="9.5" font-weight="700" fill="${subCol}">${n.code} · ${n.active ? n.level : "SIN FORMALIZAR"}</text>`;
+      const ln = n.label.length > 22 ? n.label.slice(0, 21) + "…" : n.label;
+      svg += `<text x="0" y="9" text-anchor="middle" font-size="11.5" font-weight="700" fill="${txtCol}">${ln}</text>`;
+    } else if (n.kind === "proc") {
+      const stCol = n.status?.includes("Transitorio") ? "#c0392b" : n.status?.includes("brecha") ? "#A3366F" : n.status?.includes("implementación") ? "#6b46c1" : "#2f7d4f";
+      const fill = n.isParent ? "#E2EFF1" : "#ffffff";
+      const stroke = isSel ? "#0A444D" : n.isParent ? "#0E5A66" : stCol;
+      svg += `<rect x="${-hw}" y="${-hh}" width="${n.w}" height="${n.h}" rx="20" fill="${fill}" stroke="${stroke}" stroke-width="${n.isParent || isSel ? 2.2 : 1.6}"/>`;
+      svg += `<circle cx="${-hw + 14}" cy="0" r="4" fill="${stCol}"/>`;
+      svg += `<text x="4" y="-4" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0E5A66">${n.code}${n.isParent ? " [+]" : ""}</text>`;
+      const ln = n.label.length > 18 ? n.label.slice(0, 17) + "…" : n.label;
+      svg += `<text x="4" y="10" text-anchor="middle" font-size="10.8" font-weight="600" fill="#1d2426">${ln}</text>`;
+    } else if (n.kind === "data") {
+      const isStore = n.subkind === "store";
+      const fill = isStore ? "#F8EAF2" : "#EDF1F8";
+      const stroke = isStore ? "#A3366F" : "#3D5A99";
+      if (isStore) {
+        svg += `<rect x="${-hw}" y="${-hh}" width="${n.w}" height="${n.h}" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="${isSel ? 2.4 : 1.6}"/>`;
+        svg += `<path d="M ${-hw + 6} ${-hh + 7} Q 0 ${-hh + 12} ${hw - 6} ${-hh + 7}" fill="none" stroke="${stroke}" stroke-width="1" opacity="0.5"/>`;
+      } else {
+        svg += `<path d="M ${-hw} ${-hh + 4} Q ${-hw} ${-hh} ${-hw + 4} ${-hh} L ${hw - 12} ${-hh} L ${hw} ${-hh + 12} L ${hw} ${hh - 4} Q ${hw} ${hh} ${hw - 4} ${hh} L ${-hw + 4} ${hh} Q ${-hw} ${hh} ${-hw} ${hh - 4} Z" fill="${fill}" stroke="${stroke}" stroke-width="${isSel ? 2.4 : 1.6}"/>`;
+        svg += `<path d="M ${hw - 12} ${-hh} L ${hw - 12} ${-hh + 12} L ${hw} ${-hh + 12}" fill="none" stroke="${stroke}" stroke-width="1.2"/>`;
+      }
+      svg += `<text x="0" y="-2" text-anchor="middle" font-size="9" font-weight="700" fill="${stroke}">${isStore ? "BASE DATOS" : "DOCUMENTO"}</text>`;
+      const ln = n.label.length > 19 ? n.label.slice(0, 18) + "…" : n.label;
+      svg += `<text x="0" y="11" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1d2426">${ln}</text>`;
+      if (n.isKey) {
+        svg += `<circle cx="${-hw + 4}" cy="${-hh + 2}" r="8" fill="#A3366F"/><text x="${-hw + 4}" y="${-hh + 5.5}" text-anchor="middle" font-size="9.5" fill="#fff">★</text>`;
+      }
+    } else {
+      // Event hexagon pill
+      const pts = `${-hw + 12},${-hh} ${hw - 12},${-hh} ${hw},0 ${hw - 12},${hh} ${-hw + 12},${hh} ${-hw},0`;
+      svg += `<polygon points="${pts}" fill="#f3ebff" stroke="#6b46c1" stroke-width="${isSel ? 2.4 : 1.6}"/>`;
+      const ln = n.label.length > 17 ? n.label.slice(0, 16) + "…" : n.label;
+      svg += `<text x="0" y="3.5" text-anchor="middle" font-size="10" font-weight="700" fill="#553c9a">${ln}</text>`;
+    }
+    svg += `</g>`;
+  }
+
+  const selNode = state.netSelectedId ? SYS_NET.nodeMap.get(state.netSelectedId) : null;
+  const relCount = hl ? hl.hlNodes.size - 1 : 0;
+  const focusPill = selNode ? `<div class="net-focus-pill"><span>Foco: <strong>${selNode.code} · ${selNode.label}</strong> (${relCount} conectados)</span><button onclick="state.netSelectedId=null;renderNetworkStage();renderInspector();renderTopbar();" title="Limpiar selección">&times;</button></div>` : "";
+
+  const showMobBar = isCompact() && !!selNode;
+  const mobActionLabel = selNode ? (selNode.kind === "proc" ? "Abrir BPMN" : (selNode.kind === "data" || selNode.kind === "event") ? "Ver Matriz" : selNode.active ? "Abrir proceso" : "") : "";
+  const mobBarHtml = showMobBar ? `
+    <div class="mobile-node-bar visible" id="mobile-node-bar">
+      <div class="mobile-node-info">
+        <div class="mobile-node-title">${selNode.code} · ${selNode.label}</div>
+        <div class="mobile-node-sub">${netNodeKindName(selNode)} · ${relCount} nodos relacionados</div>
+      </div>
+      <div class="mobile-node-actions">
+        ${mobActionLabel ? `<button class="btn small" onclick="openNetNodeTarget('${selNode.id}')">${mobActionLabel}</button>` : ""}
+        <button class="btn ghost small" onclick="setDrawer('inspector')">Ver ficha</button>
+        <button class="drawer-close" style="width:28px;height:28px;font-size:16px;" onclick="state.netSelectedId=null;renderNetworkStage();renderInspector();renderTopbar();" aria-label="Limpiar">&times;</button>
+      </div>
+    </div>` : "";
+
+  $("stage").innerHTML = `<div class="net-viewport" id="net-viewport">
+    ${focusPill}
+    <div class="touch-hint">Toca un nodo · Arrastra · Pellizca</div>
+    <svg class="net-svg"><g id="net-world" transform="translate(${state.netPanX},${state.netPanY}) scale(${state.netZoom})">${svg}</g></svg>
+    <div class="bpmn-legend ${showMobBar ? "shifted" : ""}">
+      <span class="legend-item"><span class="legend-swatch" style="background:#0A444D;"></span>Macroproceso</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:#fff;border:1.5px solid #0E5A66;border-radius:99px;"></span>Proceso / Sub.</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:#F8EAF2;border:1.5px solid #A3366F;"></span>BD / Doc ★Clave</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:#f3ebff;border:1.5px solid #6b46c1;"></span>Evento</span>
+      <span class="legend-item" style="color:#94a3b8;"><span class="legend-line"></span>Jerarquía</span>
+      <span class="legend-item" style="color:#0A444D;"><span class="legend-line" style="border-top-style:dashed;"></span>Macro↔Macro</span>
+      <span class="legend-item" style="color:#0E5A66;"><span class="legend-line"></span>Proc↔Proc</span>
+      <span class="legend-item" style="color:#A3366F;"><span class="legend-line" style="border-top-style:dashed;"></span>Dato</span>
+    </div>
+    ${mobBarHtml}
+  </div>`;
+
+  const vp = $("net-viewport");
+  bindNetworkGestures(vp, visEdges, pairMap);
+}
+
+function bindNetworkGestures(vp, visEdges, pairMap) {
+  netGesture.pointers.clear(); netGesture.panStart = null; netGesture.pinchStart = null; netGesture.dragNodeId = null; netGesture.moved = false; netGesture.wasPinch = false;
+
+  vp.addEventListener("wheel", e => { e.preventDefault(); zoomNetAtPoint(state.netZoom * (e.deltaY < 0 ? 1.12 : 0.89), e.clientX, e.clientY); }, { passive: false });
+
+  vp.addEventListener("pointerdown", e => {
+    if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+    if (e.target.closest(".mobile-node-bar") || e.target.closest(".net-focus-pill")) return;
+    netGesture.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (netGesture.pointers.size === 1) {
+      netGesture.moved = false; netGesture.wasPinch = false; netGesture.pinchStart = null;
+      const nodeEl = e.target.closest(".net-node");
+      if (nodeEl) {
+        const nid = nodeEl.dataset.nnid;
+        const cur = NET_POS.get(nid);
+        netGesture.dragNodeId = nid;
+        netGesture.dragNodeStart = { x: e.clientX, y: e.clientY, nx: cur.x, ny: cur.y };
+        netGesture.panStart = null;
+      } else {
+        netGesture.dragNodeId = null;
+        netGesture.panStart = { x: e.clientX, y: e.clientY, panX: state.netPanX, panY: state.netPanY };
+      }
+    } else if (netGesture.pointers.size === 2) {
+      const pts = [...netGesture.pointers.values()], rect = vp.getBoundingClientRect();
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+      const midX = (pts[0].x + pts[1].x) / 2 - rect.left, midY = (pts[0].y + pts[1].y) / 2 - rect.top;
+      netGesture.wasPinch = true; netGesture.moved = true; netGesture.panStart = null; netGesture.dragNodeId = null;
+      netGesture.pinchStart = { dist, midX, midY, zoom: state.netZoom, panX: state.netPanX, panY: state.netPanY };
+    }
+  });
+
+  vp.addEventListener("pointermove", e => {
+    if (!netGesture.pointers.has(e.pointerId)) return;
+    netGesture.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (netGesture.pointers.size === 2 && netGesture.pinchStart) {
+      const pts = [...netGesture.pointers.values()], rect = vp.getBoundingClientRect();
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+      const curMidX = (pts[0].x + pts[1].x) / 2 - rect.left, curMidY = (pts[0].y + pts[1].y) / 2 - rect.top;
+      const ps = netGesture.pinchStart, newZoom = Math.max(0.32, Math.min(2.2, ps.zoom * (dist / ps.dist)));
+      const worldX = (ps.midX - ps.panX) / ps.zoom, worldY = (ps.midY - ps.panY) / ps.zoom;
+      state.netZoom = newZoom; state.netPanX = curMidX - worldX * newZoom; state.netPanY = curMidY - worldY * newZoom;
+      applyNetTransform(); return;
+    }
+
+    if (netGesture.pointers.size === 1 && netGesture.dragNodeId && netGesture.dragNodeStart) {
+      const dx = e.clientX - netGesture.dragNodeStart.x, dy = e.clientY - netGesture.dragNodeStart.y;
+      if (!netGesture.moved && Math.hypot(dx, dy) > 6) {
+        netGesture.moved = true;
+        try { vp.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+      if (netGesture.moved) {
+        const nid = netGesture.dragNodeId;
+        const nx = netGesture.dragNodeStart.nx + dx / state.netZoom;
+        const ny = netGesture.dragNodeStart.ny + dy / state.netZoom;
+        NET_POS.set(nid, { x: nx, y: ny });
+        const el = vp.querySelector(`[data-nnid="${nid}"]`);
+        if (el) { el.classList.add("dragging"); el.setAttribute("transform", `translate(${nx.toFixed(1)},${ny.toFixed(1)})`); }
+        updateConnectedEdgesDom(nid, visEdges, pairMap);
+      }
+      return;
+    }
+
+    if (netGesture.pointers.size === 1 && netGesture.panStart) {
+      const dx = e.clientX - netGesture.panStart.x, dy = e.clientY - netGesture.panStart.y;
+      if (!netGesture.moved && Math.hypot(dx, dy) > 6) {
+        netGesture.moved = true; vp.classList.add("panning");
+        try { vp.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+      if (netGesture.moved) {
+        state.netPanX = netGesture.panStart.panX + dx;
+        state.netPanY = netGesture.panStart.panY + dy;
+        applyNetTransform();
+      }
+    }
+  });
+
+  const endPointer = e => {
+    if (!netGesture.pointers.has(e.pointerId)) return;
+    netGesture.pointers.delete(e.pointerId);
+    if (netGesture.moved || netGesture.wasPinch) netGesture.suppressClickUntil = Date.now() + 260;
+    if (netGesture.dragNodeId) {
+      const el = vp.querySelector(`[data-nnid="${netGesture.dragNodeId}"]`);
+      if (el) el.classList.remove("dragging");
+    }
+    if (netGesture.pointers.size === 1) {
+      const [rem] = netGesture.pointers.values();
+      netGesture.pinchStart = null; netGesture.dragNodeId = null;
+      netGesture.panStart = { x: rem.x, y: rem.y, panX: state.netPanX, panY: state.netPanY };
+    } else if (netGesture.pointers.size === 0) {
+      netGesture.panStart = null; netGesture.pinchStart = null; netGesture.dragNodeId = null;
+      vp.classList.remove("panning");
+    }
+  };
+  vp.addEventListener("pointerup", endPointer);
+  vp.addEventListener("pointercancel", endPointer);
+
+  vp.querySelectorAll(".net-node").forEach(g => {
+    g.onclick = e => {
+      e.stopPropagation();
+      if (Date.now() < netGesture.suppressClickUntil) return;
+      const nid = g.dataset.nnid;
+      state.netSelectedId = (state.netSelectedId === nid) ? null : nid;
+      renderNetworkStage(); renderInspector(); renderTopbar();
+    };
+    g.ondblclick = e => {
+      e.stopPropagation();
+      openNetNodeTarget(g.dataset.nnid);
+    };
+  });
+  vp.onclick = e => {
+    if (Date.now() < netGesture.suppressClickUntil) return;
+    if (e.target.closest(".mobile-node-bar") || e.target.closest(".net-focus-pill")) return;
+    if (state.netSelectedId) { state.netSelectedId = null; renderNetworkStage(); renderInspector(); renderTopbar(); }
+  };
+}
+
+function renderImpactStage() {
+  const f = PROCESSES[state.impactFocus], up = new Map(), dn = new Map();
+  for (const e of GRAPH_INDEX.edges) {
+    if ((e.kind === "data" && !state.impactLayers.data) || (e.kind === "event" && !state.impactLayers.event)) continue;
+    if (e.toProc === f.id) { if (!up.has(e.fromProc)) up.set(e.fromProc, []); up.get(e.fromProc).push(e); }
+    if (e.fromProc === f.id) { if (!dn.has(e.toProc)) dn.set(e.toProc, []); dn.get(e.toProc).push(e); }
+  }
+  const col = (m, empty) => !m.size ? `<div style="text-align:center;color:var(--muted);padding:16px;">${empty}</div>` : [...m.entries()].map(([pid, rels]) => `<div class="impact-card" onclick="openImpact('${pid}',{view:'columns'})"><div class="impact-card-title">${pid} · ${PROCESSES[pid].name}</div><div class="impact-card-rel">${rels.map(r => `<span class="rel-chip ${r.kind}">${r.kind === "data" ? ICON.data : ICON.event}${r.refName}</span>`).join("")}</div></div>`).join("");
+  $("stage").innerHTML = `<div class="stage-scroll"><div class="impact-wrap"><h1 class="impact-title">Impacto 3 Columnas · ${f.id} ${f.name}</h1><div class="impact-grid"><div class="impact-col"><div class="impact-col-hdr">AGUAS ARRIBA</div>${col(up, "Sin dependencias")}</div><div class="impact-focus"><div>${f.macro}</div><div class="impact-focus-name">${f.id} · ${f.name}</div><div>Foco</div><div style="margin-top:10px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;"><button class="btn small" style="background:rgba(255,255,255,0.16);border-color:rgba(255,255,255,0.35);" onclick="openProcess('${f.id}',{fromLabel:'Impacto 3 Col.'})">Abrir BPMN →</button><button class="btn small" style="background:rgba(255,255,255,0.16);border-color:rgba(255,255,255,0.35);" onclick="openImpact('${f.id}',{view:'network',selectNetId:'proc:${f.id}'})">Ver en Red ${ICON.net}</button></div></div><div class="impact-col"><div class="impact-col-hdr">AGUAS ABAJO</div>${col(dn, "Sin impactados")}</div></div></div></div>`;
+}
+
+function renderCatalogStage() {
+  const isD = state.catalogKind === "data", it = isD ? DATA_CATALOG[state.catalogId] : EVENT_CATALOG[state.catalogId], rows = (isD ? GRAPH_INDEX.dataUsage : GRAPH_INDEX.eventUsage)[state.catalogId] || [];
+  $("stage").innerHTML = `<div class="stage-scroll"><div class="crud-wrap"><div class="crud-hero"><div class="crud-icon ${isD ? "data" : ""}">${isD ? ICON.data : ICON.event}</div><div><h1 class="crud-title">${it.name}</h1><span class="crud-id-pill ${isD ? "" : "event"}">${it.id}</span><p class="crud-desc">${it.desc}</p></div></div><div class="crud-table-card"><div class="crud-table-hdr">Matriz de impacto (${rows.length})</div><div class="table-scroll"><table class="crud-table"><thead><tr><th>Proceso</th><th>Paso</th><th>Rol</th><th>Operación</th><th>Navegar</th></tr></thead><tbody>${rows.map(r => `<tr><td><strong>${r.procId}</strong> · ${r.procName}</td><td>${r.nodeId} · ${r.nodeName}</td><td>${r.role}</td><td><span class="op-pill op-${r.op}">${r.op}</span></td><td><button class="link-btn" onclick="openProcess('${r.procId}',{nodeId:'${r.nodeId}',fromLabel:'Catálogo ${it.name}',jumpOrigin:{label:'Desde Catálogo',detail:'${r.op} ${it.name}'}})">Ir al paso →</button></td></tr>`).join("")}</tbody></table></div></div></div></div>`;
+}
+
+function toggleNetNodeLayer(k, checked) {
+  state.netPreset = "personalizado";
+  state.netNodes[k] = checked;
+  if (state.netSelectedId && SYS_NET.nodeMap.get(state.netSelectedId)?.kind === k && !checked) state.netSelectedId = null;
+  renderAll();
+}
+function toggleNetEdgeLayer(k, checked) {
+  state.netPreset = "personalizado";
+  state.netEdges[k] = checked;
+  renderAll();
+}
+function focusNetNode(nid) {
+  const n = SYS_NET.nodeMap.get(nid);
+  if (!n) return;
+  if (!state.netNodes[n.kind]) { state.netNodes[n.kind] = true; state.netPreset = "personalizado"; }
+  state.netSelectedId = nid;
+  renderAll();
+}
+
+function renderInspector() {
+  const body = $("inspector-body"), ftr = $("inspector-footer");
+  if (state.mode === "nivel0") {
+    const m = MACROPROCESSES.find(x => x.id === state.selectedMacro) || MACROPROCESSES[0];
+    const unformalCard = !m.active ? `<div class="insp-card"><div class="insp-card-title">Nivel de madurez</div><span class="badge-status st-Diseno" style="margin-top:0;margin-bottom:8px;">Nivel 1 · Ad-hoc / Informal</span><div style="font-size:12.5px;line-height:1.45;">Este macroproceso ocurre hoy en la operación diaria, pero aún no cuenta con flujo estándar, roles formalizados ni registros trazables.</div></div>` : "";
+    body.innerHTML = `<div><h2 class="insp-title">${m.id} · ${m.name}</h2><div class="insp-sub">${m.level} · ${m.badge}</div></div><div class="insp-card"><div class="insp-card-title">Alcance y situación actual</div><div>${m.desc}</div></div>${unformalCard}${m.diagrams.length ? `<div class="insp-card"><div class="insp-card-title">Procesos</div>${m.diagrams.map(pid => `<button class="jump-row" onclick="openProcess('${pid}')"><div><div class="jump-row-title">${pid} · ${PROCESSES[pid].name}</div><div class="jump-row-sub">${PROCESSES[pid].status}</div></div><span>→</span></button>`).join("")}</div>` : ""}`;
+    ftr.innerHTML = `<button class="btn wide" onclick="openImpact(state.impactFocus,{view:'network',selectNetId:'macro:${m.id}'})">Ver en Red Sistémica ${ICON.net}</button>`; return;
+  }
+
+  if (state.mode === "impact" && state.impactView === "network") {
+    const { visNodes, visEdges } = getVisibleNetwork();
+    const sel = state.netSelectedId ? SYS_NET.nodeMap.get(state.netSelectedId) : null;
+    if (!sel) {
+      const cntNode = k => SYS_NET.nodes.filter(n => n.kind === k).length;
+      const cntEdge = k => SYS_NET.edges.filter(e => e.kind === k).length;
+      body.innerHTML = `
+        <div><h2 class="insp-title">Red Sistémica</h2><div class="insp-sub">Visión holística de nodos y arcos</div></div>
+        <div class="metric-trio">
+          <div class="metric-box"><div class="metric-val">${visNodes.length}</div><div class="metric-lbl">nodos</div></div>
+          <div class="metric-box"><div class="metric-val">${visEdges.length}</div><div class="metric-lbl">arcos</div></div>
+          <div class="metric-box"><div class="metric-val">${MACROPROCESSES.filter(m => !m.active).length}</div><div class="metric-lbl">informales</div></div>
+        </div>
+        <div class="insp-card">
+          <div class="insp-card-title">Cómo explorar</div>
+          <div style="font-size:12.5px;line-height:1.45;"><strong>Pincha cualquier nodo</strong> para resaltar todos sus arcos y nodos relacionados. <strong>Arrástralo</strong> para acomodar la red o haz <strong>doble clic</strong> para entrar al detalle.</div>
+        </div>
+        <div class="insp-card">
+          <div class="insp-card-title">Capas de Nodos</div>
+          <div class="layer-list">
+            <label class="layer-row"><span class="layer-row-left"><input type="checkbox" ${state.netNodes.macro ? "checked" : ""} onchange="toggleNetNodeLayer('macro',this.checked)"/>Macroprocesos</span><span class="layer-count">${cntNode("macro")}</span></label>
+            <label class="layer-row"><span class="layer-row-left"><input type="checkbox" ${state.netNodes.proc ? "checked" : ""} onchange="toggleNetNodeLayer('proc',this.checked)"/>Procesos y Subprocesos</span><span class="layer-count">${cntNode("proc")}</span></label>
+            <label class="layer-row"><span class="layer-row-left"><input type="checkbox" ${state.netNodes.data ? "checked" : ""} onchange="toggleNetNodeLayer('data',this.checked)"/>Bases de Datos y Docs</span><span class="layer-count">${cntNode("data")}</span></label>
+            <label class="layer-row"><span class="layer-row-left"><input type="checkbox" ${state.netNodes.event ? "checked" : ""} onchange="toggleNetNodeLayer('event',this.checked)"/>Eventos clave</span><span class="layer-count">${cntNode("event")}</span></label>
+          </div>
+        </div>
+        <div class="insp-card">
+          <div class="insp-card-title">Tipos de Arcos</div>
+          <div class="layer-list">
+            <label class="layer-row"><span class="layer-row-left"><input type="checkbox" ${state.netEdges.hierarchy ? "checked" : ""} onchange="toggleNetEdgeLayer('hierarchy',this.checked)"/>Jerarquía (Macro→Proc→Sub)</span><span class="layer-count">${cntEdge("hierarchy")}</span></label>
+            <label class="layer-row"><span class="layer-row-left"><input type="checkbox" ${state.netEdges.macroDep ? "checked" : ""} onchange="toggleNetEdgeLayer('macroDep',this.checked)"/>Macroproceso ↔ Macroproceso</span><span class="layer-count">${cntEdge("macroDep")}</span></label>
+            <label class="layer-row"><span class="layer-row-left"><input type="checkbox" ${state.netEdges.procDep ? "checked" : ""} onchange="toggleNetEdgeLayer('procDep',this.checked)"/>Proceso ↔ Proceso / Sub.</span><span class="layer-count">${cntEdge("procDep")}</span></label>
+            <label class="layer-row"><span class="layer-row-left"><input type="checkbox" ${state.netEdges.dataFlow ? "checked" : ""} onchange="toggleNetEdgeLayer('dataFlow',this.checked)"/>Datos (Crea / Escribe / Lee)</span><span class="layer-count">${cntEdge("dataFlow")}</span></label>
+            <label class="layer-row"><span class="layer-row-left"><input type="checkbox" ${state.netEdges.eventFlow ? "checked" : ""} onchange="toggleNetEdgeLayer('eventFlow',this.checked)"/>Eventos (Emite / Escucha)</span><span class="layer-count">${cntEdge("eventFlow")}</span></label>
+          </div>
+        </div>`;
+      ftr.innerHTML = `<button class="btn ghost wide" onclick="state.impactView='columns';renderAll();">Cambiar a Impacto 3 Columnas ⇆</button>`;
+      return;
+    }
+
+    // Nodo seleccionado en Red Sistémica
+    const inc = visEdges.filter(e => e.to === sel.id && e.kind !== "hierarchy");
+    const out = visEdges.filter(e => e.from === sel.id && e.kind !== "hierarchy");
+    const hier = visEdges.filter(e => (e.from === sel.id || e.to === sel.id) && e.kind === "hierarchy");
+    const edgeRow = (e, dir) => {
+      const otherId = dir === "in" ? e.from : e.to;
+      const other = SYS_NET.nodeMap.get(otherId);
+      const tag = e.kind === "hierarchy" ? (e.from === sel.id ? "Contiene" : "Pertenece a") : (e.label || e.kind);
+      return `<button class="jump-row" onclick="focusNetNode('${otherId}')"><div><div class="jump-row-title">${other.code} · ${other.label}</div><div class="jump-row-sub">${tag}${e.detail ? " · " + e.detail.slice(0, 42) : ""}</div></div><span>→</span></button>`;
+    };
+
+    body.innerHTML = `
+      <div>
+        <h2 class="insp-title">${sel.code} · ${sel.label}</h2>
+        <div class="insp-sub">${netNodeKindName(sel)}</div>
+        ${sel.status ? `<span class="badge-status ${statusBadgeClass(sel.status)}">${sel.status}</span>` : ""}
+        ${sel.kind === "macro" && !sel.active ? `<span class="badge-status st-Diseno">Nivel 1 · Ad-hoc / Informal</span>` : ""}
+      </div>
+      <div class="metric-trio">
+        <div class="metric-box"><div class="metric-val">${inc.length}</div><div class="metric-lbl">entrantes</div></div>
+        <div class="metric-box"><div class="metric-val">${out.length}</div><div class="metric-lbl">salientes</div></div>
+        <div class="metric-box"><div class="metric-val">${hier.length}</div><div class="metric-lbl">jerarquía</div></div>
+      </div>
+      <div class="insp-card"><div class="insp-card-title">Descripción</div><div style="font-size:12.5px;line-height:1.45;">${sel.desc || ""}</div></div>
+      ${hier.length ? `<div class="insp-card"><div class="insp-card-title">Jerarquía (${hier.length})</div>${hier.map(e => edgeRow(e, e.from === sel.id ? "out" : "in")).join("")}</div>` : ""}
+      ${inc.length ? `<div class="insp-card"><div class="insp-card-title">Recibe / Depende de (${inc.length})</div>${inc.map(e => edgeRow(e, "in")).join("")}</div>` : ""}
+      ${out.length ? `<div class="insp-card"><div class="insp-card-title">Alimenta / Impacta a (${out.length})</div>${out.map(e => edgeRow(e, "out")).join("")}</div>` : ""}
+      ${!inc.length && !out.length && !hier.length ? `<div class="insp-card"><div class="insp-card-title">Aislamiento detectado</div><div style="font-size:12.5px;line-height:1.45;">Este nodo no presenta arcos formalizados en las capas visibles. En diagnóstico consultivo esto evidencia desconexión operativa o falta de levantamiento.</div></div>` : ""}`;
+
+    let ftrHtml = "";
+    if (sel.kind === "proc") {
+      ftrHtml += `<button class="btn wide" onclick="openProcess('${sel.rawId}',{fromLabel:'Red Sistémica'})">Abrir diagrama BPMN →</button>`;
+      if (!sel.isParent) ftrHtml += `<button class="btn ghost wide" onclick="openImpact('${sel.rawId}',{view:'columns'})">Ver en Impacto 3 Columnas ⇆</button>`;
+    } else if (sel.kind === "data" || sel.kind === "event") {
+      ftrHtml += `<button class="btn wide" onclick="openCatalog('${sel.kind}','${sel.rawId}','Red Sistémica')">Abrir Matriz CRUD →</button>`;
+    } else if (sel.kind === "macro" && sel.active) {
+      ftrHtml += `<button class="btn wide" onclick="openNetNodeTarget('${sel.id}')">Abrir proceso principal →</button>`;
+    }
+    ftrHtml += `<button class="btn ghost wide" onclick="state.netSelectedId=null;renderNetworkStage();renderInspector();renderTopbar();">Limpiar foco de red</button>`;
+    ftr.innerHTML = ftrHtml;
+    return;
+  }
+
+  if (state.mode === "impact") {
+    const f = PROCESSES[state.impactFocus], up = new Set(GRAPH_INDEX.edges.filter(e => e.toProc === f.id).map(e => e.fromProc)).size, dn = new Set(GRAPH_INDEX.edges.filter(e => e.fromProc === f.id).map(e => e.toProc)).size;
+    body.innerHTML = `<div><h2 class="insp-title">Resumen de impacto</h2><div class="insp-sub">${f.id} · ${f.name}</div></div><div class="metric-pair"><div class="metric-box"><div class="metric-val">${up}</div><div class="metric-lbl">dependencias</div></div><div class="metric-box"><div class="metric-val">${dn}</div><div class="metric-lbl">impactados</div></div></div><div class="insp-card"><div class="insp-card-title">Capas</div><label class="toggle-label" style="display:flex;margin-bottom:6px;"><input type="checkbox" ${state.impactLayers.data ? "checked" : ""} onchange="state.impactLayers.data=this.checked;renderImpactStage();"/>Datos</label><label class="toggle-label" style="display:flex;"><input type="checkbox" ${state.impactLayers.event ? "checked" : ""} onchange="state.impactLayers.event=this.checked;renderImpactStage();"/>Eventos</label></div>`;
+    ftr.innerHTML = `<button class="btn wide" onclick="openProcess('${f.id}',{fromLabel:'Mapa Global'})">Abrir diagrama BPMN →</button><button class="btn ghost wide" onclick="openImpact('${f.id}',{view:'network',selectNetId:'proc:${f.id}'})">Ver en Red Sistémica ${ICON.net}</button>`; return;
+  }
+
+  if (state.mode === "catalog") {
+    const isD = state.catalogKind === "data", it = isD ? DATA_CATALOG[state.catalogId] : EVENT_CATALOG[state.catalogId], rows = (isD ? GRAPH_INDEX.dataUsage : GRAPH_INDEX.eventUsage)[state.catalogId] || [];
+    body.innerHTML = `<div><h2 class="insp-title">Detalle canónico</h2><div class="insp-sub">${it.id}</div></div>${isD ? `<div class="insp-card"><div class="insp-card-title">Dueño</div><div><strong>${it.owner}</strong></div></div><div class="insp-card"><div class="insp-card-title">Sistema fuente</div><div><strong>${it.system}</strong></div></div>` : ""}`;
+    ftr.innerHTML = `<button class="btn wide" onclick="openImpact('${rows[0]?.procId || firstExecProc}',{view:'network',selectNetId:'${state.catalogKind}:${state.catalogId}'})">Ver en Red Sistémica ${ICON.net}</button><button class="btn ghost wide" onclick="openImpact('${rows[0]?.procId || firstExecProc}',{view:'columns'})">Ver en Impacto 3 Columnas</button>`; return;
+  }
+
+  const proc = PROCESSES[state.procId], node = state.selectedNodeId ? proc.nodes.find(n => n.id === state.selectedNodeId) : null;
+  if (!node) {
+    const qs = OPEN_QUESTIONS[proc.group] || [];
+    body.innerHTML = `<div><h2 class="insp-title">${proc.id} · ${proc.name}</h2><div class="insp-sub">${proc.macro} · ${proc.subcodes}</div><span class="badge-status ${statusBadgeClass(proc.status)}">${proc.status}</span></div><div class="insp-card"><div class="insp-card-title">Resumen</div><div>${proc.summary}</div></div>${qs.length ? `<div class="insp-card"><div class="insp-card-title">Preguntas abiertas (${qs.length})</div><ol class="q-list">${qs.map(q => `<li>${q}</li>`).join("")}</ol></div>` : ""}`;
+    ftr.innerHTML = `<button class="btn ghost wide" onclick="openImpact('${proc.isParent ? firstExecProc : proc.id}',{view:'network',selectNetId:'proc:${proc.id}'})">Ver en Red Sistémica ${ICON.net}</button><button class="btn ghost wide" onclick="openProcedureModal('${proc.id}')">Ver procedimiento en texto</button>`; return;
+  }
+  const jumps = [];
+  for (const d of (node.data || [])) for (const m of (GRAPH_INDEX.dataUsage[d.id] || []).filter(x => x.procId !== proc.id).slice(0, 3)) jumps.push({ procId: m.procId, nodeId: m.nodeId, title: `${m.procId} · ${m.nodeName}`, sub: `${m.op} ${DATA_CATALOG[d.id].name}` });
+  for (const e of (node.events || [])) for (const m of (GRAPH_INDEX.eventUsage[e.id] || []).filter(x => x.procId !== proc.id && x.op !== e.op).slice(0, 3)) jumps.push({ procId: m.procId, nodeId: m.nodeId, title: `${m.procId} · ${m.nodeName}`, sub: `${m.op} ${e.id}` });
+  body.innerHTML = `<div><h2 class="insp-title">${node.name}</h2><div class="insp-sub">${node.id} · ${node.lane}${node.tx ? " · " + node.tx : ""}</div><span class="badge-status ${statusBadgeClass(node.status)}">${node.status || "Vigente"}</span></div>${node.type === "subProcess" && node.target ? `<button class="btn wide" onclick="openProcess('${node.target}',{fromLabel:'${proc.id} Padre'})">Abrir ${node.target} [+] →</button>` : ""}<div class="insp-card"><div class="insp-card-title">Evidencia</div><div class="insp-quote">${node.evidence ? `“${node.evidence}”` : "Elemento estructural."}</div>${node.source ? `<span class="insp-source">${node.source}</span>` : ""}</div>${((node.data || []).length || (node.events || []).length) ? `<div class="insp-card"><div class="insp-card-title">Datos y Eventos</div><div class="chip-list">${(node.data || []).map(d => `<button class="chip-btn chip-data" onclick="openCatalog('data','${d.id}','${proc.id}')">${d.op}: ${DATA_CATALOG[d.id]?.name || d.id}</button>`).join("")}${(node.events || []).map(e => `<button class="chip-btn chip-event" onclick="openCatalog('event','${e.id}','${proc.id}')">${e.op}: ${e.id.replace("EV_","")}</button>`).join("")}</div></div>` : ""}${jumps.length ? `<div class="insp-card"><div class="insp-card-title">Impacto entre procesos</div>${jumps.map(j => `<button class="jump-row" onclick="openProcess('${j.procId}',{nodeId:'${j.nodeId}',fromLabel:'${proc.id}',jumpOrigin:{label:'Desde ${proc.id}',detail:'${j.sub}'}})"><div><div class="jump-row-title">${j.title}</div><div class="jump-row-sub">${j.sub}</div></div><span>→</span></button>`).join("")}</div>` : ""}`;
+  ftr.innerHTML = `<button class="btn ghost wide" onclick="openProcedureModal('${proc.id}')">Ver procedimiento en texto</button>`;
+}
+
+function openModal(t, b, f) { closeDrawers(); $("modal-title").textContent = t; $("modal-body").innerHTML = b; $("modal-ftr").innerHTML = f; $("modal-backdrop").classList.add("open"); }
+function closeModal() { $("modal-backdrop").classList.remove("open"); }
+$("modal-close").onclick = closeModal; $("modal-backdrop").onclick = e => { if (e.target === $("modal-backdrop")) closeModal(); };
+function openProcedureModal(pid) { const p = PROCESSES[pid]; openModal(`Procedimiento · ${p.id}`, `<p>${p.summary}</p><div class="table-scroll"><table class="crud-table" style="min-width:420px;"><thead><tr><th>ID</th><th>Rol</th><th>Actividad</th></tr></thead><tbody>${p.nodes.filter(n => n.type !== "startEvent" && n.type !== "endEvent").map(n => `<tr><td>${n.id}</td><td>${n.lane}</td><td>${n.name}</td></tr>`).join("")}</tbody></table></div>`, `<button class="btn" onclick="closeModal()">Cerrar</button>`); }
+function openReportModal(pid, el) { openModal("Reportar ajuste", `<div class="form-field"><label>Elemento</label><input id="rep-p" value="${pid} — ${el}" readonly/></div><div class="form-field"><label>Detalle</label><textarea id="rep-m" rows="3"></textarea></div>`, `<button class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn" onclick="closeModal();showToast('Reporte registrado')">Enviar</button>`); }
+
+$("global-search").oninput = e => {
+  const q = e.target.value.trim().toLowerCase(), dd = $("search-dropdown");
+  if (!q) { dd.classList.remove("open"); return; }
+  const acts = []; let html = "";
+  const add = (title, sub, fn) => { const i = acts.length; acts.push(fn); html += `<div class="search-item" data-i="${i}"><div><div class="search-item-title">${title}</div><div class="search-item-sub">${sub}</div></div><span>↵</span></div>`; };
+  for (const m of MACROPROCESSES) if (`${m.id} ${m.name}`.toLowerCase().includes(q)) add(`${ICON.macro} ${m.id} · ${m.name}`, `Macroproceso · ${m.badge}`, () => openImpact(state.impactFocus, { view: "network", selectNetId: `macro:${m.id}` }));
+  for (const p of Object.values(PROCESSES)) {
+    if (`${p.id} ${p.name}`.toLowerCase().includes(q)) add(`${p.id} · ${p.name}`, p.macro, () => openProcess(p.id));
+    if (!p.isParent) for (const n of p.nodes) if (`${n.id} ${n.name} ${n.tx || ""} ${n.lane} ${n.system || ""}`.toLowerCase().includes(q)) add(`${n.id} · ${n.name}`, `${p.id} · ${n.lane}${n.system ? " · " + n.system : ""}`, () => openProcess(p.id, { nodeId: n.id }));
+  }
+  for (const d of Object.values(DATA_CATALOG)) if (`${d.id} ${d.name} ${d.system || ""}`.toLowerCase().includes(q)) add(`${ICON.data} ${d.name}`, d.id, () => openCatalog("data", d.id));
+  for (const ev of Object.values(EVENT_CATALOG)) if (`${ev.id} ${ev.name}`.toLowerCase().includes(q)) add(`${ICON.event} ${ev.name}`, "Evento", () => openCatalog("event", ev.id));
+  dd.innerHTML = html || `<div class="search-empty">Sin resultados</div>`; dd.classList.add("open");
+  dd.querySelectorAll(".search-item").forEach(el => el.onclick = () => {
+    dd.classList.remove("open"); $("global-search").value = ""; $("search-wrap").classList.remove("mobile-open");
+    acts[Number(el.dataset.i)]();
+  });
+};
+
+document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); $("search-wrap").classList.add("mobile-open"); $("global-search").focus(); }
+  if (e.key === "Escape") { $("search-dropdown").classList.remove("open"); closeModal(); closeDrawers(); }
+});
+
+$("btn-toggle-sidebar").onclick = () => setDrawer(state.drawer === "sidebar" ? null : "sidebar");
+$("btn-toggle-inspector").onclick = () => setDrawer(state.drawer === "inspector" ? null : "inspector");
+$("btn-close-sidebar").onclick = closeDrawers;
+$("btn-close-inspector").onclick = closeDrawers;
+$("drawer-backdrop").onclick = closeDrawers;
+$("btn-toggle-search").onclick = () => {
+  const sw = $("search-wrap");
+  sw.classList.toggle("mobile-open");
+  if (sw.classList.contains("mobile-open")) $("global-search").focus();
+};
+
+$("brand-home").onclick = () => { state.mode = "nivel0"; state.historyStack = []; closeDrawers(); renderAll(); };
+$("btn-global-map").onclick = () => {
+  const curProc = state.mode === "bpmn" ? state.procId : null;
+  openImpact(curProc && !PROCESSES[curProc]?.isParent ? curProc : state.impactFocus, {
+    selectNetId: curProc ? `proc:${curProc}` : state.netSelectedId
+  });
+};
+document.querySelectorAll("#view-selector button").forEach(b => b.onclick = () => { state.viewMode = b.dataset.view; state.selectedNodeId = null; renderAll(); setTimeout(fitCanvas, 50); });
+document.querySelectorAll(".sidebar-tab").forEach(t => t.onclick = () => { state.sidebarTab = t.dataset.stab; renderSidebar(); });
+
+let resizeTimer;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    if (!isCompact() && state.drawer) closeDrawers();
+    if (state.mode === "bpmn") { renderBpmnStage(); fitCanvas(); }
+    else if (state.mode === "impact" && state.impactView === "network") { renderNetworkStage(); fitNetwork(); }
+  }, 150);
+});
+
+renderAll();
+</script>
+</body>
+</html>
