@@ -9,6 +9,9 @@ import { navigation } from "@/lib/site";
 /**
  * Navegación principal.
  *
+ * El menú completo necesita unos 1.190 px de ancho: por debajo de `xl`
+ * (1.280 px) se usa el menú desplegable, para que no se parta en dos líneas.
+ *
  * Usa `next/link` con rutas reales (`/servicios`), no fragmentos (`/#/servicios`).
  * Es el cambio que convierte cada sección en una página indexable por separado:
  * los buscadores descartan todo lo que va después del `#`.
@@ -39,7 +42,7 @@ export default function Navbar() {
               </Link>
             </div>
 
-            <div className="hidden lg:ml-6 lg:flex lg:items-center lg:space-x-7">
+            <div className="hidden xl:ml-6 xl:flex xl:items-center xl:space-x-7">
               {navigation.map((link) => (
                 <Link
                   key={link.path}
@@ -49,7 +52,7 @@ export default function Navbar() {
                     isActive(link.path)
                       ? "border-acento text-tinta"
                       : "border-transparent text-gris-medio hover:border-linea hover:text-tinta"
-                  } inline-flex items-center border-b-2 px-1 pt-1 text-[15px] font-medium transition-colors`}
+                  } inline-flex items-center whitespace-nowrap border-b-2 px-1 pt-1 text-[15px] font-medium transition-colors`}
                 >
                   {link.name}
                 </Link>
@@ -57,13 +60,13 @@ export default function Navbar() {
               {/* Lleva al test, que es por donde empieza el diagnóstico. */}
               <Link
                 href="/recursos"
-                className="inline-flex min-h-[44px] items-center border-[1.5px] border-tinta px-[18px] text-[15px] font-semibold text-tinta transition-colors hover:bg-tinta hover:text-white"
+                className="inline-flex min-h-[44px] items-center whitespace-nowrap border-[1.5px] border-tinta px-[18px] text-[15px] font-semibold text-tinta transition-colors hover:bg-tinta hover:text-white"
               >
                 Diagnóstico gratuito
               </Link>
             </div>
 
-            <div className="-mr-2 flex items-center lg:hidden">
+            <div className="-mr-2 flex items-center xl:hidden">
               <button
                 type="button"
                 onClick={() => setIsOpen(!isOpen)}
@@ -85,9 +88,9 @@ export default function Navbar() {
         {isOpen && (
           <div
             id="menu-movil"
-            className="border-b border-linea bg-white lg:hidden"
+            className="border-b border-linea bg-white xl:hidden"
           >
-            <ul className="space-y-1 pb-3 pt-2">
+            <ul className="mx-auto max-w-[1320px] space-y-1 px-5 pb-3 pt-2 sm:px-8 lg:px-[60px]">
               {navigation.map((link) => (
                 <li key={link.path}>
                   <Link
@@ -104,6 +107,15 @@ export default function Navbar() {
                   </Link>
                 </li>
               ))}
+              <li className="pt-3">
+                <Link
+                  href="/recursos"
+                  onClick={() => setIsOpen(false)}
+                  className="flex min-h-[48px] items-center justify-center border-[1.5px] border-tinta px-[18px] text-base font-semibold text-tinta transition-colors hover:bg-tinta hover:text-white"
+                >
+                  Diagnóstico gratuito
+                </Link>
+              </li>
             </ul>
           </div>
         )}
