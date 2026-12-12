@@ -266,7 +266,7 @@ export default function HomePage() {
           >
             <Image
               src="/images/demo-mapa-operativo.png"
-              alt="Vista de la demo: mapa de macroprocesos de una distribuidora, con el menú de procesos a la izquierda y la ficha de detalle a la derecha."
+              alt="Vista de la demo: red sistémica de una distribuidora, con sus macroprocesos, procesos, documentos, bases de datos y eventos conectados entre sí."
               width={1440}
               height={900}
               sizes="(min-width: 1024px) 760px, 100vw"

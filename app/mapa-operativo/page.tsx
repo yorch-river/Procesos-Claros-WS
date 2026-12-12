@@ -26,7 +26,7 @@ const queMuestra = [
   {
     titulo: "El mapa completo",
     texto:
-      "Los macroprocesos de la empresa en una sola vista, incluidos los que hoy funcionan sin reglas escritas.",
+      "Los macroprocesos y la red que los conecta en una sola vista, incluidos los que hoy funcionan sin reglas escritas.",
   },
   {
     titulo: "Cada proceso, paso a paso",
@@ -81,7 +81,7 @@ export default function MapaOperativoPage() {
         >
           <Image
             src="/images/demo-mapa-operativo.png"
-            alt="Vista de la demo: mapa de macroprocesos de una distribuidora, con el menú de procesos a la izquierda y la ficha de detalle a la derecha."
+            alt="Vista de la demo: red sistémica de una distribuidora, con sus macroprocesos, procesos, documentos, bases de datos y eventos conectados entre sí."
             width={1440}
             height={900}
             className="w-full"

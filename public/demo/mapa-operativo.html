@@ -2,10 +2,10 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, " />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Demo · Mapa operativo de una distribuidora ficticia · Procesos Claros</title>
 <meta name="robots" content="noindex, follow" />
 <link rel="canonical" href="https://www.procesosclaros.cl/mapa-operativo" />
-<title>Demo · Mapa operativo de una distribuidora ficticia · Procesos Claros</title>
 <style>
 :root {
   --bg: #f6f7f7; --surface: #ffffff; --surface-alt: #fbfcfc;
@@ -13,6 +13,7 @@
   --text: #1d2426; --muted: #64707a;
   --accent: #0E5A66; --accent-strong: #0A444D; --accent-soft: #E2EFF1;
   --amber: #A3366F; --amber-soft: #F8EAF2;
+  --doc: #3D5A99; --doc-soft: #EDF1F8;
   --error: #c0392b; --error-soft: #fbeceb;
   --ok: #2f7d4f; --ok-soft: #e8f5ee;
   --purple: #6b46c1; --purple-soft: #f3ebff;
@@ -47,11 +48,10 @@ body { display: flex; flex-direction: column; }
 .search-wrap { position: relative; flex: 1; max-width: 420px; min-width: 180px; }
 .search-input { width: 100%; height: 34px; padding: 0 58px 0 32px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); font: inherit; font-size: 13px; color: var(--text); }
 .search-input:focus { outline: none; border-color: var(--accent); background: var(--surface); box-shadow: 0 0 0 3px var(--accent-soft); }
-.search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; display: flex; }
+.search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; font-size: 13px; }
 .search-kbd { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-size: 10.5px; color: var(--muted); background: var(--surface); border: 1px solid var(--border); padding: 1px 5px; border-radius: 4px; pointer-events: none; }
 .search-dropdown { position: absolute; top: 40px; left: 0; right: 0; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); box-shadow: var(--shadow-md); max-height: 60vh; overflow-y: auto; z-index: 95; display: none; }
 .search-dropdown.open { display: block; }
-.search-group-title { font-size: 10.5px; font-weight: 700; text-transform: uppercase; color: var(--muted); padding: 8px 12px 4px; background: var(--surface-alt); border-bottom: 1px solid var(--border); }
 .search-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; cursor: pointer; border-bottom: 1px solid #f1f3f4; }
 .search-item:hover { background: var(--accent-soft); }
 .search-item-title { font-weight: 600; font-size: 13px; }
@@ -60,7 +60,7 @@ body { display: flex; flex-direction: column; }
 
 .topbar-right { display: flex; align-items: center; gap: 8px; margin-left: auto; flex-shrink: 0; }
 .segmented { display: inline-flex; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 2px; }
-.segmented button { border: none; background: transparent; padding: 5px 11px; border-radius: 6px; font: inherit; font-size: 12.5px; font-weight: 500; color: var(--muted); cursor: pointer; }
+.segmented button { border: none; background: transparent; padding: 5px 11px; border-radius: 6px; font: inherit; font-size: 12.5px; font-weight: 500; color: var(--muted); cursor: pointer; white-space: nowrap; }
 .segmented button.active { background: var(--accent); color: #fff; font-weight: 600; }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--accent); background: var(--accent); color: #fff; padding: 6px 12px; border-radius: 7px; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
@@ -141,16 +141,29 @@ body { display: flex; flex-direction: column; }
 .n0-transversal { max-width: none; width: 100%; background: #f4f9fa; border-color: var(--accent); }
 .n0-flow-hint { display: flex; justify-content: center; gap: 14px 20px; flex-wrap: wrap; margin-top: 12px; font-size: 11.5px; color: var(--muted); }
 
-/* BPMN SVG & TOUCH */
-.bpmn-viewport { width: 100%; height: 100%; position: relative; overflow: hidden; cursor: grab; touch-action: none; user-select: none; background: #fff; background-image: radial-gradient(#e5e9eb 1px, transparent 1px); background-size: 20px 20px; }
-.bpmn-viewport.panning { cursor: grabbing; }
-.bpmn-svg { width: 100%; height: 100%; display: block; touch-action: none; }
+/* INTERACTIVE CANVAS (BPMN + RED SISTÉMICA) */
+.bpmn-viewport, .net-viewport { width: 100%; height: 100%; position: relative; overflow: hidden; cursor: grab; touch-action: none; user-select: none; background: #fff; background-image: radial-gradient(#e5e9eb 1px, transparent 1px); background-size: 20px 20px; }
+.bpmn-viewport.panning, .net-viewport.panning { cursor: grabbing; }
+.bpmn-svg, .net-svg { width: 100%; height: 100%; display: block; touch-action: none; }
 .bpmn-node { cursor: pointer; transition: opacity .2s; }
 .bpmn-node.faded { opacity: 0.2; }
 .bpmn-edge.faded { opacity: 0.15; }
-.bpmn-legend { position: absolute; bottom: 12px; left: 12px; right: 12px; width: fit-content; max-width: calc(100% - 24px); background: rgba(255,255,255,0.94); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; display: flex; gap: 8px 12px; flex-wrap: wrap; font-size: 11px; color: var(--muted); pointer-events: none; }
-.legend-item { display: inline-flex; align-items: center; gap: 4px; }
+.bpmn-legend { position: absolute; bottom: 12px; left: 12px; right: 12px; width: fit-content; max-width: calc(100% - 24px); background: rgba(255,255,255,0.95); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; display: flex; gap: 8px 12px; flex-wrap: wrap; font-size: 11px; color: var(--muted); pointer-events: none; box-shadow: var(--shadow-sm); }
+.legend-item { display: inline-flex; align-items: center; gap: 5px; }
+.legend-swatch { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; display: inline-block; }
+.legend-line { width: 16px; height: 0; border-top: 2px solid currentColor; display: inline-block; }
 .touch-hint { display: none; position: absolute; top: 10px; right: 10px; background: rgba(10,68,77,0.88); color: #fff; font-size: 11px; padding: 4px 9px; border-radius: 999px; pointer-events: none; z-index: 5; }
+
+/* RED SISTÉMICA NODES & EDGES */
+.net-node { cursor: pointer; transition: opacity .18s ease; }
+.net-node.dragging { cursor: grabbing; }
+.net-node.dimmed { opacity: 0.16; }
+.net-edge { transition: opacity .18s ease; pointer-events: none; }
+.net-edge.dimmed { opacity: 0.06; }
+.net-edge-label { pointer-events: none; }
+.net-focus-pill { position: absolute; top: 12px; left: 12px; background: rgba(255,255,255,0.96); border: 1.5px solid var(--accent); border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 600; color: var(--accent-strong); display: inline-flex; align-items: center; gap: 8px; box-shadow: var(--shadow-sm); z-index: 15; max-width: calc(100% - 24px); }
+.net-focus-pill button { border: none; background: var(--accent-soft); color: var(--accent-strong); border-radius: 999px; width: 20px; height: 20px; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+.net-focus-pill button:hover { background: var(--accent); color: #fff; }
 
 /* MOBILE QUICK BAR FOR SELECTED NODE */
 .mobile-node-bar { display: none; position: absolute; left: 10px; right: 10px; bottom: 10px; background: var(--surface); border: 1.5px solid var(--accent); border-radius: 10px; padding: 10px 12px; box-shadow: var(--shadow-lg); z-index: 20; align-items: center; gap: 10px; }
@@ -160,7 +173,7 @@ body { display: flex; flex-direction: column; }
 .mobile-node-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
 .mobile-node-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
-/* IMPACT & CRUD */
+/* IMPACT 3 COLUMNS & CRUD */
 .impact-wrap { max-width: 1000px; margin: 0 auto; }
 .impact-title { font-size: 18px; font-weight: 700; margin: 0 0 16px; }
 .impact-grid { display: grid; grid-template-columns: 1fr 240px 1fr; gap: 20px; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; min-height: 380px; }
@@ -174,15 +187,15 @@ body { display: flex; flex-direction: column; }
 .impact-card-rel { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
 .rel-chip { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 999px; }
 .rel-chip.data { background: var(--amber-soft); color: var(--amber); border: 1px dashed var(--amber); }
-.rel-chip.event { background: var(--accent-soft); color: var(--accent-strong); border: 1px solid var(--accent); }
+.rel-chip.event { background: var(--purple-soft); color: var(--purple); border: 1px solid var(--purple); }
 
 .crud-wrap { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
 .crud-hero { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; display: flex; align-items: flex-start; gap: 14px; }
-.crud-icon { width: 44px; height: 44px; border-radius: 10px; background: var(--accent-soft); color: var(--accent-strong); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+.crud-icon { width: 44px; height: 44px; border-radius: 10px; background: var(--purple-soft); color: var(--purple); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
 .crud-icon.data { background: var(--amber-soft); color: var(--amber); }
 .crud-title { font-size: 18px; font-weight: 700; margin: 0 0 4px; }
 .crud-id-pill { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--amber); color: #fff; margin-bottom: 6px; }
-.crud-id-pill.event { background: var(--accent); }
+.crud-id-pill.event { background: var(--purple); }
 .crud-desc { margin: 0; font-size: 13px; color: var(--muted); }
 .crud-table-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
 .crud-table-hdr { padding: 13px 18px; border-bottom: 1px solid var(--border); font-weight: 700; font-size: 14px; }
@@ -209,16 +222,22 @@ body { display: flex; flex-direction: column; }
 .st-Vigente { background: var(--ok-soft); color: var(--ok); } .st-Brecha { background: var(--amber-soft); color: var(--amber); } .st-Transitorio { background: var(--error-soft); color: var(--error); } .st-Impl { background: var(--purple-soft); color: var(--purple); } .st-Diseno { background: #edf0f2; color: #4a5560; border: 1px dashed #9aa5ad; }
 .chip-list { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip-btn { border: none; border-radius: 999px; padding: 5px 10px; font: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer; }
-.chip-data { background: var(--amber-soft); color: var(--amber); } .chip-event { background: var(--accent-soft); color: var(--accent-strong); }
-.jump-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 9px 10px; margin-bottom: 6px; cursor: pointer; text-align: left; font: inherit; }
+.chip-data { background: var(--amber-soft); color: var(--amber); } .chip-event { background: var(--purple-soft); color: var(--purple); }
+.jump-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 8px 10px; margin-bottom: 6px; cursor: pointer; text-align: left; font: inherit; }
+.jump-row:last-child { margin-bottom: 0; }
 .jump-row:hover { border-color: var(--accent); background: var(--accent-soft); }
 .jump-row-title { font-weight: 600; font-size: 12.5px; }
-.jump-row-sub { font-size: 11.5px; color: var(--muted); }
+.jump-row-sub { font-size: 11px; color: var(--muted); }
 .metric-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.metric-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 12px; text-align: center; }
-.metric-val { font-size: 22px; font-weight: 700; color: var(--accent-strong); }
-.metric-lbl { font-size: 11.5px; color: var(--muted); }
+.metric-trio { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.metric-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 10px 8px; text-align: center; }
+.metric-val { font-size: 20px; font-weight: 700; color: var(--accent-strong); }
+.metric-lbl { font-size: 11px; color: var(--muted); }
 .q-list { margin: 0; padding-left: 16px; font-size: 12px; line-height: 1.45; }
+.layer-list { display: flex; flex-direction: column; gap: 7px; }
+.layer-row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--text); cursor: pointer; user-select: none; }
+.layer-row-left { display: inline-flex; align-items: center; gap: 7px; }
+.layer-count { font-size: 11px; color: var(--muted); font-weight: 600; }
 
 .modal-backdrop { position: fixed; inset: 0; background: rgba(29,36,38,0.45); display: none; align-items: center; justify-content: center; z-index: 100; padding: 14px; }
 .modal-backdrop.open { display: flex; }
@@ -233,10 +252,6 @@ body { display: flex; flex-direction: column; }
 .form-field input, .form-field textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: 6px; font: inherit; }
 .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--accent-strong); color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 12.5px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 120; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
 .toast.show { opacity: 1; }
-.demo-bar { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 16px; background: #0B0D0F; color: #E6E8EA; font-size: 12.5px; }
-.demo-bar a { color: #7FC4CC; font-weight: 600; text-decoration: none; white-space: nowrap; }
-.demo-bar a:hover { text-decoration: underline; }
-@media (max-width: 680px) { .demo-bar { padding: 6px 10px; font-size: 11.5px; } .demo-bar .demo-long { display: none; } }
 
 /* === TABLET & MOBILE DRAWERS (<= 1024px) === */
 @media (max-width: 1024px) {
@@ -260,7 +275,7 @@ body { display: flex; flex-direction: column; }
   .inspector.open { transform: translateX(0); }
 
   .touch-hint { display: inline-block; }
-  .bpmn-legend.shifted { bottom: 72px; }
+  .bpmn-legend.shifted { bottom: 76px; }
   .impact-grid { grid-template-columns: 1fr; padding: 16px; gap: 14px; min-height: auto; }
 }
 
@@ -304,17 +319,24 @@ body { display: flex; flex-direction: column; }
   .touch-hint { font-size: 10px; top: 8px; right: 8px; }
   .mobile-node-bar { flex-wrap: wrap; gap: 8px; }
   .mobile-node-actions { width: 100%; justify-content: flex-end; }
+  .net-focus-pill { display: none; }
 }
 @media (min-width: 681px) {
   #btn-toggle-search { display: none !important; }
 }
+svg.ic { flex-shrink: 0; vertical-align: -2px; }
+.search-icon { display: flex; font-size: 0; }
+.rel-chip { display: inline-flex; align-items: center; gap: 4px; }
+.demo-bar { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 16px; background: #0B0D0F; color: #E6E8EA; font-size: 12.5px; }
+.demo-bar a { color: #7FC4CC; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.demo-bar a:hover { text-decoration: underline; }
+@media (max-width: 680px) { .demo-bar { padding: 6px 10px; font-size: 11.5px; } .demo-bar .demo-long { display: none; } }
 </style>
 </head>
 <body>
 <div class="demo-bar"><span><strong>Demo:</strong> Distribuidora Andina es una empresa ficticia<span class="demo-long">. Los datos son de ejemplo.</span></span><a href="/mapa-operativo">← Volver a Procesos Claros</a></div>
-
 <header class="topbar">
-  <button class="mobile-icon-btn" id="btn-toggle-sidebar" aria-label="Abrir menú de procesos" title="Procesos y Catálogos"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg></button>
+  <button class="mobile-icon-btn" id="btn-toggle-sidebar" aria-label="Abrir menú de procesos" title="Procesos y Catálogos"><svg class="ic" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg></button>
   <div class="brand-wrap">
     <div class="brand" id="brand-home">
       <span id="brand-title">Portal de Procesos</span>
@@ -322,10 +344,10 @@ body { display: flex; flex-direction: column; }
     </div>
     <nav class="breadcrumb" id="breadcrumb"></nav>
   </div>
-  <button class="mobile-icon-btn" id="btn-toggle-search" aria-label="Buscar" title="Buscar"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg></button>
-  <button class="mobile-icon-btn" id="btn-toggle-inspector" aria-label="Abrir ficha de detalle" title="Ficha e Inspector"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.2v4M8 4.8v.1"/></svg><span class="mobile-btn-label"> Ficha</span></button>
+  <button class="mobile-icon-btn" id="btn-toggle-search" aria-label="Buscar" title="Buscar"><svg class="ic" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg></button>
+  <button class="mobile-icon-btn" id="btn-toggle-inspector" aria-label="Abrir ficha de detalle" title="Ficha e Inspector"><svg class="ic" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.2v4M8 4.8v.1"/></svg><span class="mobile-btn-label"> Ficha</span></button>
   <div class="search-wrap" id="search-wrap">
-    <span class="search-icon"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg></span>
+    <span class="search-icon"><svg class="ic" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg></span>
     <input type="text" id="global-search" class="search-input" placeholder="Buscar proceso, tarea, sistema, dato o rol..." autocomplete="off" />
     <span class="search-kbd">Ctrl+K</span>
     <div class="search-dropdown" id="search-dropdown"></div>
@@ -387,7 +409,7 @@ body { display: flex; flex-direction: column; }
 <div class="toast" id="toast"></div>
 
 <script>
-const ICON = {"data":"<svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><ellipse cx=\"8\" cy=\"3.8\" rx=\"5\" ry=\"1.8\"/><path d=\"M3 3.8v8.4c0 1 2.2 1.8 5 1.8s5-.8 5-1.8V3.8M3 8c0 1 2.2 1.8 5 1.8s5-.8 5-1.8\"/></svg>","doc":"<svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 1.8h5.2L12 4.6v9.6H4z\"/><path d=\"M9 1.8v3h3M6 8h4M6 10.8h4\"/></svg>","event":"<svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 1.5 3.5 9H8l-1 5.5L12.5 7H8z\"/></svg>","map":"<svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M1.8 3.5 6 2l4 1.5 4.2-1.5v10.5L10 14l-4-1.5-4.2 1.5zM6 2v10.5M10 3.5V14\"/></svg>"};
+const ICON = {"data":"<svg class=\"ic\" width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><ellipse cx=\"8\" cy=\"3.8\" rx=\"5\" ry=\"1.8\"/><path d=\"M3 3.8v8.4c0 1 2.2 1.8 5 1.8s5-.8 5-1.8V3.8M3 8c0 1 2.2 1.8 5 1.8s5-.8 5-1.8\"/></svg>","doc":"<svg class=\"ic\" width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 1.8h5.2L12 4.6v9.6H4z\"/><path d=\"M9 1.8v3h3M6 8h4M6 10.8h4\"/></svg>","event":"<svg class=\"ic\" width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 1.5 3.5 9H8l-1 5.5L12.5 7H8z\"/></svg>","map":"<svg class=\"ic\" width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M1.8 3.5 6 2l4 1.5 4.2-1.5v10.5L10 14l-4-1.5-4.2 1.5zM6 2v10.5M10 3.5V14\"/></svg>","net":"<svg class=\"ic\" width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"3\" r=\"1.8\"/><circle cx=\"3\" cy=\"12\" r=\"1.8\"/><circle cx=\"13\" cy=\"12\" r=\"1.8\"/><path d=\"M7 4.5 4 10.4M9 4.5l3 5.9M4.8 12h6.4\"/></svg>","macro":"<svg class=\"ic\" width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"2.5\" y=\"2.5\" width=\"11\" height=\"11\" rx=\"2\" transform=\"rotate(45 8 8)\"/></svg>"};
 // === INICIO PORTAL_DATA ===
 const PORTAL_DATA = {
   "meta": {
@@ -1989,6 +2011,268 @@ function buildGraphIndex() {
 }
 const GRAPH_INDEX = buildGraphIndex();
 
+// === MODELO DE RED SISTÉMICA (HETEROGÉNEA: MACROS, PROCESOS, DATOS/DOCS Y EVENTOS) ===
+function buildSystemNetwork() {
+  const nodes = [];
+  const nodeMap = new Map();
+  const quickSet = new Set(META.quickDataIds || []);
+
+  const addNode = n => { nodes.push(n); nodeMap.set(n.id, n); };
+
+  // 1. Macroprocesos
+  for (const m of MACROPROCESSES) {
+    addNode({
+      id: `macro:${m.id}`, rawId: m.id, kind: "macro", subkind: m.active ? "active" : "informal",
+      label: m.name, code: m.id, level: m.level, active: m.active, badge: m.badge, desc: m.desc,
+      w: 158, h: 48
+    });
+  }
+
+  // 2. Procesos y Subprocesos
+  for (const p of Object.values(PROCESSES)) {
+    addNode({
+      id: `proc:${p.id}`, rawId: p.id, kind: "proc",
+      subkind: p.isParent ? "parent" : p.parent ? "subprocess" : "process",
+      label: p.name, code: p.id, macro: p.macro, parent: p.parent || null, isParent: !!p.isParent,
+      status: p.status, desc: p.summary,
+      w: p.isParent ? 148 : 140, h: p.isParent ? 44 : 40
+    });
+  }
+
+  // 3. Bases de datos y Documentos
+  for (const d of Object.values(DATA_CATALOG)) {
+    addNode({
+      id: `data:${d.id}`, rawId: d.id, kind: "data", subkind: d.kind, // "store" | "doc"
+      isKey: quickSet.has(d.id),
+      label: d.name, code: d.id, owner: d.owner, system: d.system, desc: d.desc,
+      w: 136, h: 40
+    });
+  }
+
+  // 4. Eventos clave
+  for (const ev of Object.values(EVENT_CATALOG)) {
+    addNode({
+      id: `event:${ev.id}`, rawId: ev.id, kind: "event", subkind: ev.type,
+      label: ev.name.replace(/^EV_/, "").replace(/_/g, " "), code: ev.id, desc: ev.desc,
+      w: 134, h: 36
+    });
+  }
+
+  const edges = [];
+  let eidCounter = 0;
+
+  // A. Arcos jerárquicos (Macro -> Proceso raíz, Proceso Padre -> Subproceso)
+  for (const p of Object.values(PROCESSES)) {
+    if (p.parent && nodeMap.has(`proc:${p.parent}`)) {
+      edges.push({ id: `e${eidCounter++}`, from: `proc:${p.parent}`, to: `proc:${p.id}`, kind: "hierarchy", label: "Contiene" });
+    } else if (nodeMap.has(`macro:${p.macro}`)) {
+      edges.push({ id: `e${eidCounter++}`, from: `macro:${p.macro}`, to: `proc:${p.id}`, kind: "hierarchy", label: "Contiene" });
+    }
+  }
+
+  // B. Arcos Proceso <-> Dato / Documento (agrupados por dirección para claridad)
+  const dataEdgeAgg = new Map();
+  for (const [dId, list] of Object.entries(GRAPH_INDEX.dataUsage)) {
+    for (const u of list) {
+      const isWrite = u.op === "Crea" || u.op === "Escribe";
+      const from = isWrite ? `proc:${u.procId}` : `data:${dId}`;
+      const to = isWrite ? `data:${dId}` : `proc:${u.procId}`;
+      const k = `${from}|${to}`;
+      if (!dataEdgeAgg.has(k)) dataEdgeAgg.set(k, { from, to, ops: new Set(), nodes: [] });
+      const rec = dataEdgeAgg.get(k);
+      rec.ops.add(u.op);
+      rec.nodes.push(`${u.nodeId}: ${u.nodeName}`);
+    }
+  }
+  for (const rec of dataEdgeAgg.values()) {
+    const opsArr = [...rec.ops];
+    edges.push({ id: `e${eidCounter++}`, from: rec.from, to: rec.to, kind: "dataFlow", label: opsArr.join("/"), ops: opsArr, detail: rec.nodes.join(" · ") });
+  }
+
+  // C. Arcos Proceso <-> Evento
+  const evEdgeAgg = new Map();
+  for (const [eId, list] of Object.entries(GRAPH_INDEX.eventUsage)) {
+    for (const u of list) {
+      const isEmit = u.op === "Emite";
+      const from = isEmit ? `proc:${u.procId}` : `event:${eId}`;
+      const to = isEmit ? `event:${eId}` : `proc:${u.procId}`;
+      const k = `${from}|${to}`;
+      if (!evEdgeAgg.has(k)) evEdgeAgg.set(k, { from, to, ops: new Set(), nodes: [] });
+      const rec = evEdgeAgg.get(k);
+      rec.ops.add(u.op);
+      rec.nodes.push(`${u.nodeId}: ${u.nodeName}`);
+    }
+  }
+  for (const rec of evEdgeAgg.values()) {
+    const opsArr = [...rec.ops];
+    edges.push({ id: `e${eidCounter++}`, from: rec.from, to: rec.to, kind: "eventFlow", label: opsArr.join("/"), ops: opsArr, detail: rec.nodes.join(" · ") });
+  }
+
+  // D. Arcos Proceso/Subproceso -> Proceso/Subproceso (intra e inter macroproceso)
+  const ppAgg = new Map();
+  for (const e of GRAPH_INDEX.edges) {
+    const k = `${e.fromProc}|${e.toProc}`;
+    if (!ppAgg.has(k)) ppAgg.set(k, { fromProc: e.fromProc, toProc: e.toProc, refs: new Set() });
+    ppAgg.get(k).refs.add(e.refName.replace(/^EV_/, ""));
+  }
+  for (const rec of ppAgg.values()) {
+    const sameMacro = PROCESSES[rec.fromProc].macro === PROCESSES[rec.toProc].macro;
+    const refs = [...rec.refs];
+    edges.push({
+      id: `e${eidCounter++}`, from: `proc:${rec.fromProc}`, to: `proc:${rec.toProc}`,
+      kind: "procDep", sameMacro, refs,
+      label: refs.length === 1 ? refs[0].slice(0, 16) : `${refs.length} vínculos`,
+      detail: `${sameMacro ? "Intra-macro" : "Inter-macro"} · vía ${refs.join(", ")}`
+    });
+  }
+
+  // E. Arcos Macroproceso -> Macroproceso (agregados desde procesos)
+  const mmAgg = new Map();
+  for (const e of GRAPH_INDEX.edges) {
+    const fm = PROCESSES[e.fromProc]?.macro, tm = PROCESSES[e.toProc]?.macro;
+    if (!fm || !tm || fm === tm) continue;
+    const k = `${fm}|${tm}`;
+    if (!mmAgg.has(k)) mmAgg.set(k, { fm, tm, refs: new Set() });
+    mmAgg.get(k).refs.add(e.refName.replace(/^EV_/, ""));
+  }
+  for (const rec of mmAgg.values()) {
+    const refs = [...rec.refs];
+    edges.push({
+      id: `e${eidCounter++}`, from: `macro:${rec.fm}`, to: `macro:${rec.tm}`,
+      kind: "macroDep", refs,
+      label: `${refs.length} flujo${refs.length > 1 ? "s" : ""}`,
+      detail: `Vía ${refs.join(", ")}`
+    });
+  }
+
+  return { nodes, nodeMap, edges };
+}
+
+const SYS_NET = buildSystemNetwork();
+
+// Layout determinista por zonas semánticas + relajación anti-solapamiento
+function computeInitialNetworkPositions() {
+  const pos = new Map();
+  const W = 1360, H = 820;
+
+  // 1. Macroprocesos en arco arquitectónico claro
+  const activeMacros = MACROPROCESSES.filter(m => m.active);
+  const informalMacros = MACROPROCESSES.filter(m => !m.active);
+
+  // Distribución semántica estable según cantidad de macros activos
+  const presetMacroCoords = {
+    M01: { x: 185, y: 105 },
+    M02: { x: 680, y: 105 },
+    M03: { x: 185, y: 400 },
+    M04: { x: 1175, y: 400 },
+    M05: { x: 680, y: 735 },
+    M06: { x: 185, y: 735 }
+  };
+
+  MACROPROCESSES.forEach((m, idx) => {
+    if (presetMacroCoords[m.id]) {
+      pos.set(`macro:${m.id}`, { ...presetMacroCoords[m.id] });
+    } else {
+      const ang = (idx / Math.max(1, MACROPROCESSES.length)) * Math.PI * 2 - Math.PI / 2;
+      pos.set(`macro:${m.id}`, { x: W / 2 + Math.cos(ang) * 460, y: H / 2 + Math.sin(ang) * 290 });
+    }
+  });
+
+  // 2. Procesos y subprocesos anclados junto a su macroproceso
+  const presetProcCoords = {
+    P1: { x: 680, y: 205 },
+    "P1.1": { x: 435, y: 315 },
+    "P1.2": { x: 680, y: 315 },
+    "P1.3": { x: 925, y: 315 },
+    P2: { x: 240, y: 505 },
+    P3: { x: 1120, y: 505 },
+    P4: { x: 680, y: 635 }
+  };
+
+  const macroChildIdx = {};
+  for (const p of Object.values(PROCESSES)) {
+    if (presetProcCoords[p.id]) {
+      pos.set(`proc:${p.id}`, { ...presetProcCoords[p.id] });
+    } else {
+      const anchor = p.parent ? pos.get(`proc:${p.parent}`) : pos.get(`macro:${p.macro}`) || { x: W / 2, y: H / 2 };
+      const k = p.parent || p.macro;
+      const i = macroChildIdx[k] = (macroChildIdx[k] || 0) + 1;
+      pos.set(`proc:${p.id}`, { x: anchor.x + (i - 1.5) * 165, y: anchor.y + 105 });
+    }
+  }
+
+  // 3. Datos y Documentos en banda central-inferior cerca de sus procesos
+  const presetDataCoords = {
+    DS_INVENTARIO: { x: 445, y: 465 },
+    DOC_PEDIDO: { x: 560, y: 410 },
+    DS_CLIENTES: { x: 680, y: 445 },
+    DOC_GUIA_DESPACHO: { x: 805, y: 410 },
+    DOC_FACTURA: { x: 920, y: 495 },
+    DS_CUENTAS_COBRAR: { x: 855, y: 585 },
+    DOC_ORDEN_COMPRA: { x: 435, y: 590 }
+  };
+
+  Object.values(DATA_CATALOG).forEach((d, idx) => {
+    if (presetDataCoords[d.id]) {
+      pos.set(`data:${d.id}`, { ...presetDataCoords[d.id] });
+    } else {
+      const adj = SYS_NET.edges.filter(e => e.kind === "dataFlow" && (e.from === `data:${d.id}` || e.to === `data:${d.id}`))
+        .map(e => pos.get(e.from === `data:${d.id}` ? e.to : e.from)).filter(Boolean);
+      const cx = adj.length ? adj.reduce((s, p) => s + p.x, 0) / adj.length : 350 + (idx % 4) * 200;
+      const cy = adj.length ? adj.reduce((s, p) => s + p.y, 0) / adj.length + 75 : 480 + Math.floor(idx / 4) * 70;
+      pos.set(`data:${d.id}`, { x: cx, y: cy });
+    }
+  });
+
+  // 4. Eventos clave tendidos entre emisor y receptor
+  const presetEventCoords = {
+    EV_PEDIDO_CONFIRMADO: { x: 558, y: 242 },
+    EV_PEDIDO_DESPACHADO: { x: 808, y: 242 },
+    EV_STOCK_CRITICO: { x: 325, y: 385 },
+    EV_INCIDENCIA_ENTREGA: { x: 1035, y: 385 },
+    EV_NOTA_CREDITO_EMITIDA: { x: 1020, y: 635 }
+  };
+
+  Object.values(EVENT_CATALOG).forEach((ev, idx) => {
+    if (presetEventCoords[ev.id]) {
+      pos.set(`event:${ev.id}`, { ...presetEventCoords[ev.id] });
+    } else {
+      const adj = SYS_NET.edges.filter(e => e.kind === "eventFlow" && (e.from === `event:${ev.id}` || e.to === `event:${ev.id}`))
+        .map(e => pos.get(e.from === `event:${ev.id}` ? e.to : e.from)).filter(Boolean);
+      const cx = adj.length ? adj.reduce((s, p) => s + p.x, 0) / adj.length : 400 + idx * 160;
+      const cy = adj.length ? adj.reduce((s, p) => s + p.y, 0) / adj.length - 45 : 260;
+      pos.set(`event:${ev.id}`, { x: cx, y: cy });
+    }
+  });
+
+  // 5. Relajación determinista suave anti-colisión (sin perder la simetría)
+  const nodeList = SYS_NET.nodes;
+  for (let iter = 0; iter < 45; iter++) {
+    for (let i = 0; i < nodeList.length; i++) {
+      for (let j = i + 1; j < nodeList.length; j++) {
+        const a = nodeList[i], b = nodeList[j];
+        const pa = pos.get(a.id), pb = pos.get(b.id);
+        const dx = pb.x - pa.x, dy = pb.y - pa.y;
+        const minX = (a.w + b.w) / 2 + 22, minY = (a.h + b.h) / 2 + 20;
+        if (Math.abs(dx) < minX && Math.abs(dy) < minY) {
+          const ox = (minX - Math.abs(dx)) * 0.25 * (dx >= 0 ? 1 : -1);
+          const oy = (minY - Math.abs(dy)) * 0.25 * (dy >= 0 ? 1 : -1);
+          if (Math.abs(ox) < Math.abs(oy)) {
+            if (a.kind !== "macro") pa.x -= ox;
+            if (b.kind !== "macro") pb.x += ox;
+          } else {
+            if (a.kind !== "macro") pa.y -= oy;
+            if (b.kind !== "macro") pb.y += oy;
+          }
+        }
+      }
+    }
+  }
+  return pos;
+}
+
+const NET_POS = computeInitialNetworkPositions();
+
 function projectModel(proc, viewMode) {
   if (viewMode === "conceptual" && !proc.isParent) {
     const phases = [], seen = new Set();
@@ -2120,11 +2404,17 @@ const state = {
   mode: "nivel0", sidebarTab: "procesos",
   selectedMacro: META.defaultMacro || MACROPROCESSES[0]?.id,
   procId: Object.keys(PROCESSES)[0], viewMode: "funcional", selectedNodeId: null,
+  impactView: "network", // "network" | "columns"
   impactFocus: META.defaultImpact || firstExecProc, impactLayers: { data: true, event: true },
+  netPreset: "completa",
+  netNodes: { macro: true, proc: true, data: true, event: true },
+  netEdges: { hierarchy: true, macroDep: true, procDep: true, dataFlow: true, eventFlow: true },
+  netSelectedId: null, netHops: 1,
+  netZoom: 0.85, netPanX: 0, netPanY: 0,
   catalogKind: "data", catalogId: Object.keys(DATA_CATALOG)[0],
   roleFilter: "ALL", confirmedOnly: false, historyStack: [], jumpOrigin: null,
   zoom: 1, panX: 0, panY: 0, lastLayout: null,
-  drawer: null // "sidebar" | "inspector" | null
+  drawer: null
 };
 
 const $ = id => document.getElementById(id);
@@ -2144,8 +2434,8 @@ function closeDrawers() { setDrawer(null); }
 function showToast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(showToast._t); showToast._t = setTimeout(() => t.classList.remove("show"), 2500); }
 function statusDotClass(st) { return !st ? "dot-vigente" : st.includes("Transitorio") ? "dot-transitorio" : st.includes("implementación") ? "dot-impl" : st.includes("brecha") ? "dot-brecha" : (st.includes("diseño") || st.includes("Inferido")) ? "dot-diseno" : "dot-vigente"; }
 function statusBadgeClass(st) { return !st ? "st-Vigente" : st.includes("Transitorio") ? "st-Transitorio" : st.includes("implementación") ? "st-Impl" : st.includes("brecha") ? "st-Brecha" : (st.includes("diseño") || st.includes("Inferido")) ? "st-Diseno" : "st-Vigente"; }
-function pushHistory(label) { state.historyStack.push({ label, mode: state.mode, procId: state.procId, viewMode: state.viewMode, nodeId: state.selectedNodeId, catalogKind: state.catalogKind, catalogId: state.catalogId, impactFocus: state.impactFocus }); }
-function popHistory() { const p = state.historyStack.pop(); if (!p) return; Object.assign(state, p, { jumpOrigin: null }); closeDrawers(); renderAll(); }
+function pushHistory(label) { state.historyStack.push({ label, mode: state.mode, procId: state.procId, viewMode: state.viewMode, nodeId: state.selectedNodeId, catalogKind: state.catalogKind, catalogId: state.catalogId, impactFocus: state.impactFocus, impactView: state.impactView, netSelectedId: state.netSelectedId }); }
+function popHistory() { const p = state.historyStack.pop(); if (!p) return; Object.assign(state, p, { jumpOrigin: null }); closeDrawers(); renderAll(); if (state.mode === "impact" && state.impactView === "network") setTimeout(fitNetwork, 50); }
 function openProcess(procId, opts = {}) {
   if (opts.fromLabel) pushHistory(opts.fromLabel); else state.historyStack = [];
   state.mode = "bpmn"; state.procId = procId; state.viewMode = opts.viewMode || (PROCESSES[procId]?.isParent ? "funcional" : state.viewMode);
@@ -2160,18 +2450,43 @@ function openCatalog(kind, id, fromLabel) {
   closeDrawers();
   renderAll();
 }
-function openImpact(pid) {
+function openImpact(pid, opts = {}) {
   state.mode = "impact";
+  if (opts.view) state.impactView = opts.view;
   if (pid && PROCESSES[pid] && !PROCESSES[pid].isParent) state.impactFocus = pid;
+  if (opts.selectNetId !== undefined) state.netSelectedId = opts.selectNetId;
   state.jumpOrigin = null;
   closeDrawers();
   renderAll();
+  if (state.impactView === "network") setTimeout(fitNetwork, 60);
 }
 function selectMacro(id) {
   state.selectedMacro = id;
   renderNivel0();
   renderInspector();
   if (isCompact()) setDrawer("inspector");
+}
+function applyNetPreset(preset) {
+  state.netPreset = preset;
+  if (preset === "completa") {
+    state.netNodes = { macro: true, proc: true, data: true, event: true };
+    state.netEdges = { hierarchy: true, macroDep: true, procDep: true, dataFlow: true, eventFlow: true };
+  } else if (preset === "macros") {
+    state.netNodes = { macro: true, proc: false, data: false, event: false };
+    state.netEdges = { hierarchy: false, macroDep: true, procDep: false, dataFlow: false, eventFlow: false };
+  } else if (preset === "procesos_datos") {
+    state.netNodes = { macro: true, proc: true, data: true, event: false };
+    state.netEdges = { hierarchy: true, macroDep: false, procDep: true, dataFlow: true, eventFlow: false };
+  } else if (preset === "eventos") {
+    state.netNodes = { macro: true, proc: true, data: false, event: true };
+    state.netEdges = { hierarchy: true, macroDep: false, procDep: true, dataFlow: false, eventFlow: true };
+  }
+  if (state.netSelectedId) {
+    const n = SYS_NET.nodeMap.get(state.netSelectedId);
+    if (!n || !state.netNodes[n.kind]) state.netSelectedId = null;
+  }
+  renderAll();
+  setTimeout(fitNetwork, 50);
 }
 
 function renderAll() { renderTopbar(); renderSidebar(); renderToolbar(); renderStage(); renderInspector(); }
@@ -2184,8 +2499,10 @@ function renderTopbar() {
     parts.push(`<span class="sep">/</span><button onclick="state.mode='nivel0';state.selectedMacro='${p.macro}';closeDrawers();renderAll()">${p.macro}</button>`);
     if (p.parent) parts.push(`<span class="sep">/</span><button onclick="openProcess('${p.parent}')">${p.parent}</button>`);
     parts.push(`<span class="sep">/</span><span class="current">${p.id} · ${p.name}</span>`);
-  } else if (state.mode === "impact") parts.push(`<span class="sep">/</span><span class="current">Mapa Global · ${state.impactFocus}</span>`);
-  else if (state.mode === "catalog") {
+  } else if (state.mode === "impact") {
+    const lbl = state.impactView === "network" ? "Red Sistémica" : `Impacto 3 Col. · ${state.impactFocus}`;
+    parts.push(`<span class="sep">/</span><span class="current">Mapa Global · ${lbl}</span>`);
+  } else if (state.mode === "catalog") {
     const it = state.catalogKind === "data" ? DATA_CATALOG[state.catalogId] : EVENT_CATALOG[state.catalogId];
     parts.push(`<span class="sep">/</span><span class="current">Catálogos · ${it?.name || ""}</span>`);
   }
@@ -2193,14 +2510,15 @@ function renderTopbar() {
   $("view-selector").style.display = state.mode === "bpmn" ? "inline-flex" : "none";
   document.querySelectorAll("#view-selector button").forEach(b => b.classList.toggle("active", b.dataset.view === state.viewMode));
   $("btn-global-map").classList.toggle("active", state.mode === "impact");
-  $("btn-toggle-inspector").classList.toggle("has-badge", state.mode === "bpmn" && !!state.selectedNodeId);
+  $("btn-toggle-inspector").classList.toggle("has-badge", (state.mode === "bpmn" && !!state.selectedNodeId) || (state.mode === "impact" && state.impactView === "network" && !!state.netSelectedId));
 }
 
 function renderSidebar() {
   document.querySelectorAll(".sidebar-tab").forEach(t => t.classList.toggle("active", t.dataset.stab === state.sidebarTab));
   const box = $("sidebar-content");
   if (state.sidebarTab === "procesos") {
-    let html = `<button class="nav-item ${state.mode === "nivel0" ? "active" : ""}" onclick="state.mode='nivel0';state.historyStack=[];closeDrawers();renderAll()"><span style="display:flex">${ICON.map}</span><span class="label">Mapa Nivel 0</span></button>`;
+    let html = `<button class="nav-item ${state.mode === "nivel0" ? "active" : ""}" onclick="state.mode='nivel0';state.historyStack=[];closeDrawers();renderAll()"><span>${ICON.map}</span><span class="label">Mapa Nivel 0</span></button>`;
+    html += `<button class="nav-item ${state.mode === "impact" && state.impactView === "network" ? "active" : ""}" onclick="openImpact(state.impactFocus,{view:'network'})"><span>${ICON.net}</span><span class="label">Red Sistémica</span></button>`;
     for (const lvl of ["ESTRATÉGICOS", "CORE", "SOPORTE"]) {
       const mList = MACROPROCESSES.filter(m => m.level === lvl && m.active && m.diagrams.length);
       if (!mList.length) continue;
@@ -2217,12 +2535,12 @@ function renderSidebar() {
     let html = `<div class="nav-section-title">DATOS (${Object.keys(DATA_CATALOG).length})</div>`;
     for (const d of Object.values(DATA_CATALOG)) {
       const cnt = new Set((GRAPH_INDEX.dataUsage[d.id] || []).map(x => x.procId)).size;
-      html += `<button class="nav-item ${state.mode === "catalog" && state.catalogKind === "data" && state.catalogId === d.id ? "active" : ""}" onclick="openCatalog('data','${d.id}')"><span style="display:flex">${d.kind === "store" ? ICON.data : ICON.doc}</span><span class="label">${d.name}</span><span class="count-pill">${cnt}</span></button>`;
+      html += `<button class="nav-item ${state.mode === "catalog" && state.catalogKind === "data" && state.catalogId === d.id ? "active" : ""}" onclick="openCatalog('data','${d.id}')"><span>${d.kind === "store" ? ICON.data : ICON.doc}</span><span class="label">${d.name}</span><span class="count-pill">${cnt}</span></button>`;
     }
     html += `<div class="nav-section-title">EVENTOS (${Object.keys(EVENT_CATALOG).length})</div>`;
     for (const e of Object.values(EVENT_CATALOG)) {
       const cnt = new Set((GRAPH_INDEX.eventUsage[e.id] || []).map(x => x.procId)).size;
-      html += `<button class="nav-item ${state.mode === "catalog" && state.catalogKind === "event" && state.catalogId === e.id ? "active" : ""}" onclick="openCatalog('event','${e.id}')"><span style="display:flex">${ICON.event}</span><span class="label">${e.name.replace("EV_","")}</span><span class="count-pill">${cnt}</span></button>`;
+      html += `<button class="nav-item ${state.mode === "catalog" && state.catalogKind === "event" && state.catalogId === e.id ? "active" : ""}" onclick="openCatalog('event','${e.id}')"><span>${ICON.event}</span><span class="label">${e.name.replace("EV_","")}</span><span class="count-pill">${cnt}</span></button>`;
     }
     box.innerHTML = html;
   }
@@ -2234,6 +2552,46 @@ function renderSidebar() {
 
 function renderToolbar() {
   const tb = $("canvas-toolbar");
+  if (state.mode === "impact") {
+    tb.style.display = "flex";
+    const switcher = `<div class="segmented">
+      <button class="${state.impactView === "network" ? "active" : ""}" onclick="state.impactView='network';renderAll();setTimeout(fitNetwork,50);">${ICON.net} Red Sistémica</button>
+      <button class="${state.impactView === "columns" ? "active" : ""}" onclick="state.impactView='columns';renderAll();">⇆ Impacto 3 Columnas</button>
+    </div>`;
+    if (state.impactView === "network") {
+      $("toolbar-left").innerHTML = switcher + `<div class="subflow-pills">
+        <button class="subflow-pill ${state.netPreset === "completa" ? "active" : ""}" onclick="applyNetPreset('completa')">Completa</button>
+        <button class="subflow-pill ${state.netPreset === "macros" ? "active" : ""}" onclick="applyNetPreset('macros')">Macroprocesos</button>
+        <button class="subflow-pill ${state.netPreset === "procesos_datos" ? "active" : ""}" onclick="applyNetPreset('procesos_datos')">Procesos y Datos</button>
+        <button class="subflow-pill ${state.netPreset === "eventos" ? "active" : ""}" onclick="applyNetPreset('eventos')">Eventos</button>
+      </div>`;
+      $("toolbar-right").innerHTML = `
+        <select class="select-ctrl" id="net-hops-ctrl" title="Grado de resaltado al seleccionar un nodo">
+          <option value="1" ${state.netHops === 1 ? "selected" : ""}>Resaltar: Vecinos (1 salto)</option>
+          <option value="2" ${state.netHops === 2 ? "selected" : ""}>Resaltar: Extendido (2 saltos)</option>
+        </select>
+        <div class="zoom-group"><button id="nz-out" aria-label="Alejar">−</button><span id="nz-pct">${Math.round(state.netZoom * 100)}%</span><button id="nz-in" aria-label="Acercar">+</button><button id="nz-fit">Ajustar</button></div>
+        <button class="btn ghost small" id="btn-net-reset" title="Restaurar posiciones iniciales">Reordenar</button>`;
+      $("net-hops-ctrl").onchange = e => { state.netHops = Number(e.target.value); renderNetworkStage(); renderInspector(); };
+      $("nz-out").onclick = () => zoomNetAroundCenter(state.netZoom * 0.85);
+      $("nz-in").onclick = () => zoomNetAroundCenter(state.netZoom * 1.18);
+      $("nz-fit").onclick = fitNetwork;
+      $("btn-net-reset").onclick = () => {
+        const fresh = computeInitialNetworkPositions();
+        for (const [k, v] of fresh.entries()) NET_POS.set(k, v);
+        renderNetworkStage();
+        setTimeout(fitNetwork, 30);
+        showToast("Red reordenada");
+      };
+    } else {
+      const execProcs = Object.values(PROCESSES).filter(p => !p.isParent);
+      $("toolbar-left").innerHTML = switcher;
+      $("toolbar-right").innerHTML = `<select class="select-ctrl" id="impact-focus-sel">${execProcs.map(p => `<option value="${p.id}" ${p.id === state.impactFocus ? "selected" : ""}>Foco: ${p.id} · ${p.name}</option>`).join("")}</select>`;
+      $("impact-focus-sel").onchange = e => openImpact(e.target.value, { view: "columns" });
+    }
+    return;
+  }
+
   if (state.mode !== "bpmn") { tb.style.display = "none"; return; }
   tb.style.display = "flex";
   const proc = PROCESSES[state.procId];
@@ -2262,7 +2620,10 @@ function dl(name, content, type) { const a = document.createElement("a"); a.href
 function renderStage() {
   if (state.mode === "nivel0") renderNivel0();
   else if (state.mode === "bpmn") renderBpmnStage();
-  else if (state.mode === "impact") renderImpactStage();
+  else if (state.mode === "impact") {
+    if (state.impactView === "network") renderNetworkStage();
+    else renderImpactStage();
+  }
   else if (state.mode === "catalog") renderCatalogStage();
 }
 
@@ -2299,128 +2660,72 @@ function getCrossBadge(procId, n) {
   return null;
 }
 
-// === GESTOS TÁCTILES + MOUSE PARA EL LIENZO BPMN ===
-const gesture = {
-  pointers: new Map(),
-  panStart: null,
-  pinchStart: null,
-  moved: false,
-  wasPinch: false,
-  suppressClickUntil: 0
-};
+// === GESTOS TÁCTILES + MOUSE PARA BPMN ===
+const gesture = { pointers: new Map(), panStart: null, pinchStart: null, moved: false, wasPinch: false, suppressClickUntil: 0 };
 
 function applyTransform() {
   const w = $("bpmn-world");
   if (w) w.setAttribute("transform", `translate(${state.panX},${state.panY}) scale(${state.zoom})`);
   if ($("z-pct")) $("z-pct").textContent = `${Math.round(state.zoom * 100)}%`;
 }
-
 function zoomAtPoint(newZoom, clientX, clientY) {
-  const vp = $("bpmn-viewport");
-  const clamped = Math.max(0.3, Math.min(2.4, newZoom));
+  const vp = $("bpmn-viewport"), clamped = Math.max(0.3, Math.min(2.4, newZoom));
   if (!vp) { state.zoom = clamped; applyTransform(); return; }
-  const rect = vp.getBoundingClientRect();
-  const px = clientX - rect.left, py = clientY - rect.top;
+  const rect = vp.getBoundingClientRect(), px = clientX - rect.left, py = clientY - rect.top;
   const wx = (px - state.panX) / state.zoom, wy = (py - state.panY) / state.zoom;
-  state.zoom = clamped;
-  state.panX = px - wx * clamped;
-  state.panY = py - wy * clamped;
+  state.zoom = clamped; state.panX = px - wx * clamped; state.panY = py - wy * clamped;
   applyTransform();
 }
-
 function zoomAroundCenter(newZoom) {
-  const vp = $("bpmn-viewport");
-  if (!vp) { setZoom(newZoom); return; }
-  const r = vp.getBoundingClientRect();
-  zoomAtPoint(newZoom, r.left + r.width / 2, r.top + r.height / 2);
+  const vp = $("bpmn-viewport"); if (!vp) { setZoom(newZoom); return; }
+  const r = vp.getBoundingClientRect(); zoomAtPoint(newZoom, r.left + r.width / 2, r.top + r.height / 2);
 }
 
 function bindBpmnGestures(vp) {
-  gesture.pointers.clear();
-  gesture.panStart = null;
-  gesture.pinchStart = null;
-  gesture.moved = false;
-  gesture.wasPinch = false;
-
-  vp.addEventListener("wheel", e => {
-    e.preventDefault();
-    zoomAtPoint(state.zoom * (e.deltaY < 0 ? 1.12 : 0.89), e.clientX, e.clientY);
-  }, { passive: false });
-
+  gesture.pointers.clear(); gesture.panStart = null; gesture.pinchStart = null; gesture.moved = false; gesture.wasPinch = false;
+  vp.addEventListener("wheel", e => { e.preventDefault(); zoomAtPoint(state.zoom * (e.deltaY < 0 ? 1.12 : 0.89), e.clientX, e.clientY); }, { passive: false });
   vp.addEventListener("pointerdown", e => {
     if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
     if (e.target.closest(".mobile-node-bar")) return;
     gesture.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-
     if (gesture.pointers.size === 1) {
-      gesture.moved = false;
-      gesture.wasPinch = false;
-      gesture.pinchStart = null;
+      gesture.moved = false; gesture.wasPinch = false; gesture.pinchStart = null;
       gesture.panStart = { x: e.clientX, y: e.clientY, panX: state.panX, panY: state.panY };
     } else if (gesture.pointers.size === 2) {
-      const pts = [...gesture.pointers.values()];
-      const rect = vp.getBoundingClientRect();
+      const pts = [...gesture.pointers.values()], rect = vp.getBoundingClientRect();
       const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
-      const midX = (pts[0].x + pts[1].x) / 2 - rect.left;
-      const midY = (pts[0].y + pts[1].y) / 2 - rect.top;
-      gesture.wasPinch = true;
-      gesture.moved = true;
-      gesture.panStart = null;
+      const midX = (pts[0].x + pts[1].x) / 2 - rect.left, midY = (pts[0].y + pts[1].y) / 2 - rect.top;
+      gesture.wasPinch = true; gesture.moved = true; gesture.panStart = null;
       gesture.pinchStart = { dist, midX, midY, zoom: state.zoom, panX: state.panX, panY: state.panY };
     }
   });
-
   vp.addEventListener("pointermove", e => {
     if (!gesture.pointers.has(e.pointerId)) return;
     gesture.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-
     if (gesture.pointers.size === 2 && gesture.pinchStart) {
-      const pts = [...gesture.pointers.values()];
-      const rect = vp.getBoundingClientRect();
+      const pts = [...gesture.pointers.values()], rect = vp.getBoundingClientRect();
       const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
-      const curMidX = (pts[0].x + pts[1].x) / 2 - rect.left;
-      const curMidY = (pts[0].y + pts[1].y) / 2 - rect.top;
-      const ps = gesture.pinchStart;
-      const newZoom = Math.max(0.3, Math.min(2.4, ps.zoom * (dist / ps.dist)));
-      const worldX = (ps.midX - ps.panX) / ps.zoom;
-      const worldY = (ps.midY - ps.panY) / ps.zoom;
-      state.zoom = newZoom;
-      state.panX = curMidX - worldX * newZoom;
-      state.panY = curMidY - worldY * newZoom;
-      applyTransform();
-      return;
+      const curMidX = (pts[0].x + pts[1].x) / 2 - rect.left, curMidY = (pts[0].y + pts[1].y) / 2 - rect.top;
+      const ps = gesture.pinchStart, newZoom = Math.max(0.3, Math.min(2.4, ps.zoom * (dist / ps.dist)));
+      const worldX = (ps.midX - ps.panX) / ps.zoom, worldY = (ps.midY - ps.panY) / ps.zoom;
+      state.zoom = newZoom; state.panX = curMidX - worldX * newZoom; state.panY = curMidY - worldY * newZoom;
+      applyTransform(); return;
     }
-
     if (gesture.pointers.size === 1 && gesture.panStart) {
-      const dx = e.clientX - gesture.panStart.x;
-      const dy = e.clientY - gesture.panStart.y;
-      if (!gesture.moved && Math.hypot(dx, dy) > 6) {
-        gesture.moved = true;
-        vp.classList.add("panning");
-        try { vp.setPointerCapture(e.pointerId); } catch (_) {}
-      }
-      if (gesture.moved) {
-        state.panX = gesture.panStart.panX + dx;
-        state.panY = gesture.panStart.panY + dy;
-        applyTransform();
-      }
+      const dx = e.clientX - gesture.panStart.x, dy = e.clientY - gesture.panStart.y;
+      if (!gesture.moved && Math.hypot(dx, dy) > 6) { gesture.moved = true; vp.classList.add("panning"); try { vp.setPointerCapture(e.pointerId); } catch (_) {} }
+      if (gesture.moved) { state.panX = gesture.panStart.panX + dx; state.panY = gesture.panStart.panY + dy; applyTransform(); }
     }
   });
-
   const endPointer = e => {
     if (!gesture.pointers.has(e.pointerId)) return;
     gesture.pointers.delete(e.pointerId);
-    if (gesture.moved || gesture.wasPinch) {
-      gesture.suppressClickUntil = Date.now() + 260;
-    }
+    if (gesture.moved || gesture.wasPinch) gesture.suppressClickUntil = Date.now() + 260;
     if (gesture.pointers.size === 1) {
       const [rem] = gesture.pointers.values();
-      gesture.pinchStart = null;
-      gesture.panStart = { x: rem.x, y: rem.y, panX: state.panX, panY: state.panY };
+      gesture.pinchStart = null; gesture.panStart = { x: rem.x, y: rem.y, panX: state.panX, panY: state.panY };
     } else if (gesture.pointers.size === 0) {
-      gesture.panStart = null;
-      gesture.pinchStart = null;
-      vp.classList.remove("panning");
+      gesture.panStart = null; gesture.pinchStart = null; vp.classList.remove("panning");
     }
   };
   vp.addEventListener("pointerup", endPointer);
@@ -2440,7 +2745,7 @@ function renderBpmnStage() {
   }
   let svg = `<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/></marker><marker id="arr-int" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0E5A66"/></marker><marker id="arr-data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#A3366F"/></marker></defs>`;
   svg += `<rect x="${layout.pool.x}" y="${layout.pool.y}" width="${layout.pool.w}" height="${layout.pool.h}" rx="4" fill="#fff" stroke="#94a3b8" stroke-width="1.5"/>`;
-  svg += `<rect x="${layout.pool.x}" y="${layout.pool.y}" width="34" height="${layout.pool.h}" fill="#e3eff1" stroke="#94a3b8" stroke-width="1.5"/>`;
+  svg += `<rect x="${layout.pool.x}" y="${layout.pool.y}" width="34" height="${layout.pool.h}" fill="#E2EFF1" stroke="#94a3b8" stroke-width="1.5"/>`;
   svg += `<text x="${layout.pool.x + 17}" y="${layout.pool.y + layout.pool.h / 2}" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 ${layout.pool.x + 17} ${layout.pool.y + layout.pool.h / 2})" font-size="12" font-weight="700" fill="#0A444D">${model.isTechnicalProjection ? "SISTEMAS · " : ""}${model.id} · ${model.name}</text>`;
   for (const l of layout.lanes) {
     svg += `<rect x="${l.box.x}" y="${l.box.y}" width="${l.box.w}" height="${l.box.h}" fill="none" stroke="#cbd5e1"/><rect x="${l.box.x}" y="${l.box.y}" width="34" height="${l.box.h}" fill="#f8fafc" stroke="#cbd5e1"/><text x="${l.box.x + 17}" y="${l.box.y + l.box.h / 2}" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 ${l.box.x + 17} ${l.box.y + l.box.h / 2})" font-size="11" font-weight="600" fill="#334155">${l.name.slice(0, 22)}</text>`;
@@ -2475,7 +2780,7 @@ function renderBpmnStage() {
       if (n.type === "subProcess") svg += `<rect x="${b.cx - 8}" y="${b.y + b.h - 17}" width="16" height="14" rx="2" fill="#fff" stroke="#0E5A66"/><text x="${b.cx}" y="${b.y + b.h - 6}" text-anchor="middle" font-size="12" font-weight="700" fill="#0E5A66">+</text>`;
       if (model.isTechnicalProjection && n.data && n.data.length && DATA_CATALOG[n.data[0].id]) {
         const d0 = DATA_CATALOG[n.data[0].id], dx = b.cx, dy = b.y + b.h + 30;
-        svg += `<line x1="${dx}" y1="${b.y + b.h}" x2="${dx}" y2="${dy - 14}" stroke="#A3366F" stroke-width="1.2" stroke-dasharray="3,2" marker-end="url(#arr-data)"/><rect x="${dx - 11}" y="${dy - 12}" width="22" height="18" rx="3" fill="#F8EAF2" stroke="#A3366F"/><text x="${dx}" y="${dy + 17}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#92400e">${d0.name.slice(0, 18)}</text>`;
+        svg += `<line x1="${dx}" y1="${b.y + b.h}" x2="${dx}" y2="${dy - 14}" stroke="#A3366F" stroke-width="1.2" stroke-dasharray="3,2" marker-end="url(#arr-data)"/><rect x="${dx - 11}" y="${dy - 12}" width="22" height="18" rx="3" fill="#F8EAF2" stroke="#A3366F"/><text x="${dx}" y="${dy + 17}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#334155">${d0.name.slice(0, 18)}</text>`;
       }
     }
     const badge = (isSel && state.jumpOrigin) ? `← ${state.jumpOrigin.label}` : getCrossBadge(rawProc.id, n);
@@ -2541,10 +2846,8 @@ function renderBpmnStage() {
 
 function setZoom(z) { state.zoom = Math.max(0.3, Math.min(2.4, z)); applyTransform(); }
 function fitCanvas() {
-  const vp = $("bpmn-viewport");
-  if (!vp || !state.lastLayout) return;
-  const r = vp.getBoundingClientRect();
-  if (!r.width) return;
+  const vp = $("bpmn-viewport"); if (!vp || !state.lastLayout) return;
+  const r = vp.getBoundingClientRect(); if (!r.width) return;
   const pad = isCompact() ? 20 : 40;
   state.zoom = Math.max(0.32, Math.min(1, (r.width - pad) / state.lastLayout.width, (r.height - pad) / state.lastLayout.height));
   state.panX = Math.max(8, (r.width - state.lastLayout.width * state.zoom) / 2);
@@ -2552,15 +2855,427 @@ function fitCanvas() {
   applyTransform();
 }
 function scrollToNode(nid) {
-  const vp = $("bpmn-viewport");
-  if (!vp || !state.lastLayout) return;
-  const b = state.lastLayout.nodeBoxes.get(nid);
-  if (!b) return;
+  const vp = $("bpmn-viewport"); if (!vp || !state.lastLayout) return;
+  const b = state.lastLayout.nodeBoxes.get(nid); if (!b) return;
   const r = vp.getBoundingClientRect();
   state.zoom = isCompact() ? 0.85 : 1;
   state.panX = r.width / 2 - b.cx * state.zoom;
   state.panY = r.height / 2 - b.cy * state.zoom;
   applyTransform();
+}
+
+// === RED SISTÉMICA INTERACTIVA (NODOS Y ARCOS HETEROGÉNEOS) ===
+function getVisibleNetwork() {
+  const visNodes = SYS_NET.nodes.filter(n => state.netNodes[n.kind]);
+  const visIds = new Set(visNodes.map(n => n.id));
+  const visEdges = SYS_NET.edges.filter(e => state.netEdges[e.kind] && visIds.has(e.from) && visIds.has(e.to));
+  return { visNodes, visIds, visEdges };
+}
+
+function getNetHighlight(visEdges) {
+  if (!state.netSelectedId) return null;
+  const hlNodes = new Set([state.netSelectedId]);
+  const hlEdges = new Set();
+  let frontier = new Set([state.netSelectedId]);
+  for (let hop = 0; hop < state.netHops; hop++) {
+    const next = new Set();
+    for (const e of visEdges) {
+      const hasF = frontier.has(e.from), hasT = frontier.has(e.to);
+      if (hasF || hasT) {
+        hlEdges.add(e.id);
+        if (!hlNodes.has(e.from)) { hlNodes.add(e.from); next.add(e.from); }
+        if (!hlNodes.has(e.to)) { hlNodes.add(e.to); next.add(e.to); }
+      }
+    }
+    frontier = next;
+  }
+  return { hlNodes, hlEdges };
+}
+
+function computeEdgeGeometry(e, pairCountMap) {
+  const n1 = SYS_NET.nodeMap.get(e.from), n2 = SYS_NET.nodeMap.get(e.to);
+  const p1 = NET_POS.get(e.from), p2 = NET_POS.get(e.to);
+  const dx = p2.x - p1.x, dy = p2.y - p1.y;
+  const dist = Math.hypot(dx, dy) || 1;
+  const ux = dx / dist, uy = dy / dist;
+
+  // Desplazamiento perpendicular si hay arcos recíprocos o múltiples entre el mismo par
+  const revKey = `${e.to}|${e.from}`;
+  const hasRev = pairCountMap.has(revKey);
+  const idxInfo = pairCountMap.get(e.id) || { idx: 0, total: 1 };
+  let curve = 0;
+  if (hasRev) curve = 28;
+  else if (idxInfo.total > 1) curve = (idxInfo.idx - (idxInfo.total - 1) / 2) * 32;
+  else if (e.kind === "macroDep") curve = 42;
+  else if (e.kind === "procDep" && !e.sameMacro) curve = 22;
+
+  const nx = -uy, ny = ux;
+  const cx = (p1.x + p2.x) / 2 + nx * curve;
+  const cy = (p1.y + p2.y) / 2 + ny * curve;
+
+  // Recortar inicio y fin en el borde de cada caja
+  const clip = (box, fromX, fromY, toX, toY, pad) => {
+    const vx = toX - fromX, vy = toY - fromY;
+    const hw = box.w / 2 + pad, hh = box.h / 2 + pad;
+    const tx = Math.abs(vx) > 0.001 ? hw / Math.abs(vx) : 1e6;
+    const ty = Math.abs(vy) > 0.001 ? hh / Math.abs(vy) : 1e6;
+    const t = Math.min(tx, ty, 0.48);
+    return { x: fromX + vx * t, y: fromY + vy * t };
+  };
+  const sp = clip(n1, p1.x, p1.y, cx, cy, 3);
+  const ep = clip(n2, p2.x, p2.y, cx, cy, 7);
+  const mx = 0.25 * sp.x + 0.5 * cx + 0.25 * ep.x;
+  const my = 0.25 * sp.y + 0.5 * cy + 0.25 * ep.y;
+  return { d: `M ${sp.x.toFixed(1)} ${sp.y.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${ep.x.toFixed(1)} ${ep.y.toFixed(1)}`, mx, my };
+}
+
+function netEdgeStyle(kind, isHl) {
+  if (kind === "hierarchy") return { stroke: isHl ? "#475569" : "#94a3b8", sw: isHl ? 2.1 : 1.3, dash: "", marker: "narr-hier", baseOp: 0.55 };
+  if (kind === "macroDep") return { stroke: "#0A444D", sw: isHl ? 3.2 : 2.2, dash: "7,4", marker: "narr-macro", baseOp: 0.7 };
+  if (kind === "procDep") return { stroke: "#0E5A66", sw: isHl ? 2.5 : 1.5, dash: "", marker: "narr-proc", baseOp: 0.52 };
+  if (kind === "dataFlow") return { stroke: "#A3366F", sw: isHl ? 2.3 : 1.4, dash: "5,3", marker: "narr-data", baseOp: 0.55 };
+  return { stroke: "#6b46c1", sw: isHl ? 2.4 : 1.5, dash: "2,3", marker: "narr-event", baseOp: 0.62 };
+}
+
+function buildPairCountMap(visEdges) {
+  const m = new Map();
+  for (const e of visEdges) {
+    const k = `${e.from}|${e.to}`;
+    if (!m.has(k)) m.set(k, { idx: 0, total: 0, list: [] });
+    m.get(k).list.push(e.id);
+    m.get(k).total++;
+  }
+  const out = new Map();
+  for (const [k, v] of m.entries()) {
+    v.list.forEach((eid, idx) => out.set(eid, { idx, total: v.total }));
+    out.set(k, v);
+  }
+  return out;
+}
+
+function applyNetTransform() {
+  const w = $("net-world");
+  if (w) w.setAttribute("transform", `translate(${state.netPanX},${state.netPanY}) scale(${state.netZoom})`);
+  if ($("nz-pct")) $("nz-pct").textContent = `${Math.round(state.netZoom * 100)}%`;
+}
+function zoomNetAtPoint(newZoom, clientX, clientY) {
+  const vp = $("net-viewport"), clamped = Math.max(0.32, Math.min(2.2, newZoom));
+  if (!vp) { state.netZoom = clamped; applyNetTransform(); return; }
+  const rect = vp.getBoundingClientRect(), px = clientX - rect.left, py = clientY - rect.top;
+  const wx = (px - state.netPanX) / state.netZoom, wy = (py - state.netPanY) / state.netZoom;
+  state.netZoom = clamped; state.netPanX = px - wx * clamped; state.netPanY = py - wy * clamped;
+  applyNetTransform();
+}
+function zoomNetAroundCenter(newZoom) {
+  const vp = $("net-viewport"); if (!vp) return;
+  const r = vp.getBoundingClientRect(); zoomNetAtPoint(newZoom, r.left + r.width / 2, r.top + r.height / 2);
+}
+function fitNetwork() {
+  const vp = $("net-viewport"); if (!vp) return;
+  const r = vp.getBoundingClientRect(); if (!r.width) return;
+  const { visNodes } = getVisibleNetwork();
+  if (!visNodes.length) return;
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const n of visNodes) {
+    const p = NET_POS.get(n.id);
+    minX = Math.min(minX, p.x - n.w / 2 - 20);
+    maxX = Math.max(maxX, p.x + n.w / 2 + 20);
+    minY = Math.min(minY, p.y - n.h / 2 - 20);
+    maxY = Math.max(maxY, p.y + n.h / 2 + 20);
+  }
+  const bw = Math.max(200, maxX - minX), bh = Math.max(200, maxY - minY);
+  const pad = isCompact() ? 24 : 46;
+  state.netZoom = Math.max(0.35, Math.min(1.15, (r.width - pad * 2) / bw, (r.height - pad * 2 - 36) / bh));
+  state.netPanX = (r.width - bw * state.netZoom) / 2 - minX * state.netZoom;
+  state.netPanY = (r.height - 28 - bh * state.netZoom) / 2 - minY * state.netZoom;
+  applyNetTransform();
+}
+
+function netNodeKindName(n) {
+  if (n.kind === "macro") return n.active ? "Macroproceso" : "Macroproceso (Sin formalizar)";
+  if (n.kind === "proc") return n.isParent ? "Proceso Padre [+]" : n.parent ? "Subproceso" : "Proceso";
+  if (n.kind === "data") return (n.subkind === "store" ? "Base de Datos / Maestro" : "Documento") + (n.isKey ? " · Dato clave ★" : "");
+  return "Evento clave";
+}
+
+function openNetNodeTarget(nid) {
+  const n = SYS_NET.nodeMap.get(nid);
+  if (!n) return;
+  if (n.kind === "proc") openProcess(n.rawId, { fromLabel: "Red Sistémica" });
+  else if (n.kind === "data") openCatalog("data", n.rawId, "Red Sistémica");
+  else if (n.kind === "event") openCatalog("event", n.rawId, "Red Sistémica");
+  else if (n.kind === "macro") {
+    const m = MACROPROCESSES.find(x => x.id === n.rawId);
+    if (m?.active && m.diagrams.length) openProcess(m.diagrams[0], { fromLabel: "Red Sistémica" });
+    else showToast(`${n.rawId} opera de forma informal · Requiere levantamiento`);
+  }
+}
+
+const netGesture = { pointers: new Map(), panStart: null, pinchStart: null, dragNodeId: null, dragNodeStart: null, moved: false, wasPinch: false, suppressClickUntil: 0 };
+
+function updateConnectedEdgesDom(nodeId, visEdges, pairMap) {
+  for (const e of visEdges) {
+    if (e.from !== nodeId && e.to !== nodeId) continue;
+    const g = computeEdgeGeometry(e, pairMap);
+    const pathEl = document.querySelector(`[data-neid="${e.id}"]`);
+    if (pathEl) pathEl.setAttribute("d", g.d);
+    const lblEl = document.querySelector(`[data-nelbl="${e.id}"]`);
+    if (lblEl) lblEl.setAttribute("transform", `translate(${g.mx.toFixed(1)},${g.my.toFixed(1)})`);
+  }
+}
+
+function renderNetworkStage() {
+  const { visNodes, visEdges } = getVisibleNetwork();
+  const hl = getNetHighlight(visEdges);
+  const pairMap = buildPairCountMap(visEdges);
+
+  let svg = `<defs>
+    <marker id="narr-hier" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 2 L 8 5 L 0 8 z" fill="#94a3b8"/></marker>
+    <marker id="narr-macro" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0A444D"/></marker>
+    <marker id="narr-proc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0E5A66"/></marker>
+    <marker id="narr-data" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#A3366F"/></marker>
+    <marker id="narr-event" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#6b46c1"/></marker>
+  </defs>`;
+
+  // Arcos (primero atenuados, luego resaltados encima)
+  const orderedEdges = hl ? [...visEdges.filter(e => !hl.hlEdges.has(e.id)), ...visEdges.filter(e => hl.hlEdges.has(e.id))] : visEdges;
+  let edgeLabelsSvg = "";
+  for (const e of orderedEdges) {
+    const isHl = !hl || hl.hlEdges.has(e.id);
+    const dimmed = hl && !hl.hlEdges.has(e.id);
+    const st = netEdgeStyle(e.kind, hl && isHl);
+    const g = computeEdgeGeometry(e, pairMap);
+    const op = dimmed ? 0.06 : hl ? 0.95 : st.baseOp;
+    svg += `<path class="net-edge ${dimmed ? "dimmed" : ""}" data-neid="${e.id}" d="${g.d}" fill="none" stroke="${st.stroke}" stroke-width="${st.sw}" ${st.dash ? `stroke-dasharray="${st.dash}"` : ""} opacity="${op}" marker-end="url(#${st.marker})"/>`;
+
+    // Mostrar etiqueta compacta en arcos resaltados (o en macroDep en vista Macroprocesos)
+    if ((hl && isHl && e.label) || (!hl && state.netPreset === "macros" && e.kind === "macroDep")) {
+      const txt = e.label.slice(0, 18);
+      const bw = Math.max(36, txt.length * 5.8 + 12);
+      edgeLabelsSvg += `<g class="net-edge-label" data-nelbl="${e.id}" transform="translate(${g.mx.toFixed(1)},${g.my.toFixed(1)})">
+        <rect x="${-bw / 2}" y="-9" width="${bw}" height="17" rx="8.5" fill="#fff" stroke="${st.stroke}" stroke-width="1"/>
+        <text x="0" y="3" text-anchor="middle" font-size="9.5" font-weight="700" fill="${st.stroke}">${txt}</text>
+      </g>`;
+    }
+  }
+  svg += edgeLabelsSvg;
+
+  // Nodos
+  for (const n of visNodes) {
+    const p = NET_POS.get(n.id);
+    const isSel = state.netSelectedId === n.id;
+    const isNeighbor = hl && hl.hlNodes.has(n.id) && !isSel;
+    const dimmed = hl && !hl.hlNodes.has(n.id);
+    const hw = n.w / 2, hh = n.h / 2;
+
+    svg += `<g class="net-node ${dimmed ? "dimmed" : ""}" data-nnid="${n.id}" transform="translate(${p.x.toFixed(1)},${p.y.toFixed(1)})">`;
+    if (isSel) {
+      svg += `<rect x="${-hw - 6}" y="${-hh - 6}" width="${n.w + 12}" height="${n.h + 12}" rx="15" fill="none" stroke="#0E5A66" stroke-width="3.5" opacity="0.38"/>`;
+    } else if (isNeighbor) {
+      svg += `<rect x="${-hw - 4}" y="${-hh - 4}" width="${n.w + 8}" height="${n.h + 8}" rx="13" fill="none" stroke="#A3366F" stroke-width="2" opacity="0.45"/>`;
+    }
+
+    if (n.kind === "macro") {
+      const fill = n.active ? "#0A444D" : "#f8fafc";
+      const stroke = n.active ? "#0f363e" : "#94a3b8";
+      const txtCol = n.active ? "#fff" : "#475569";
+      const subCol = n.active ? "#b8dce3" : "#64707a";
+      svg += `<rect x="${-hw}" y="${-hh}" width="${n.w}" height="${n.h}" rx="12" fill="${fill}" stroke="${stroke}" stroke-width="${isSel ? 2.6 : 1.8}" ${n.active ? "" : 'stroke-dasharray="5,3"'}/>`;
+      svg += `<text x="0" y="-7" text-anchor="middle" font-size="9.5" font-weight="700" fill="${subCol}">${n.code} · ${n.active ? n.level : "SIN FORMALIZAR"}</text>`;
+      const ln = n.label.length > 22 ? n.label.slice(0, 21) + "…" : n.label;
+      svg += `<text x="0" y="9" text-anchor="middle" font-size="11.5" font-weight="700" fill="${txtCol}">${ln}</text>`;
+    } else if (n.kind === "proc") {
+      const stCol = n.status?.includes("Transitorio") ? "#c0392b" : n.status?.includes("brecha") ? "#A3366F" : n.status?.includes("implementación") ? "#6b46c1" : "#2f7d4f";
+      const fill = n.isParent ? "#E2EFF1" : "#ffffff";
+      const stroke = isSel ? "#0A444D" : n.isParent ? "#0E5A66" : stCol;
+      svg += `<rect x="${-hw}" y="${-hh}" width="${n.w}" height="${n.h}" rx="20" fill="${fill}" stroke="${stroke}" stroke-width="${n.isParent || isSel ? 2.2 : 1.6}"/>`;
+      svg += `<circle cx="${-hw + 14}" cy="0" r="4" fill="${stCol}"/>`;
+      svg += `<text x="4" y="-4" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0E5A66">${n.code}${n.isParent ? " [+]" : ""}</text>`;
+      const ln = n.label.length > 18 ? n.label.slice(0, 17) + "…" : n.label;
+      svg += `<text x="4" y="10" text-anchor="middle" font-size="10.8" font-weight="600" fill="#1d2426">${ln}</text>`;
+    } else if (n.kind === "data") {
+      const isStore = n.subkind === "store";
+      const fill = isStore ? "#F8EAF2" : "#EDF1F8";
+      const stroke = isStore ? "#A3366F" : "#3D5A99";
+      if (isStore) {
+        svg += `<rect x="${-hw}" y="${-hh}" width="${n.w}" height="${n.h}" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="${isSel ? 2.4 : 1.6}"/>`;
+        svg += `<path d="M ${-hw + 6} ${-hh + 7} Q 0 ${-hh + 12} ${hw - 6} ${-hh + 7}" fill="none" stroke="${stroke}" stroke-width="1" opacity="0.5"/>`;
+      } else {
+        svg += `<path d="M ${-hw} ${-hh + 4} Q ${-hw} ${-hh} ${-hw + 4} ${-hh} L ${hw - 12} ${-hh} L ${hw} ${-hh + 12} L ${hw} ${hh - 4} Q ${hw} ${hh} ${hw - 4} ${hh} L ${-hw + 4} ${hh} Q ${-hw} ${hh} ${-hw} ${hh - 4} Z" fill="${fill}" stroke="${stroke}" stroke-width="${isSel ? 2.4 : 1.6}"/>`;
+        svg += `<path d="M ${hw - 12} ${-hh} L ${hw - 12} ${-hh + 12} L ${hw} ${-hh + 12}" fill="none" stroke="${stroke}" stroke-width="1.2"/>`;
+      }
+      svg += `<text x="0" y="-2" text-anchor="middle" font-size="9" font-weight="700" fill="${stroke}">${isStore ? "BASE DATOS" : "DOCUMENTO"}</text>`;
+      const ln = n.label.length > 19 ? n.label.slice(0, 18) + "…" : n.label;
+      svg += `<text x="0" y="11" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1d2426">${ln}</text>`;
+      if (n.isKey) {
+        svg += `<circle cx="${-hw + 4}" cy="${-hh + 2}" r="8" fill="#A3366F"/><text x="${-hw + 4}" y="${-hh + 5.5}" text-anchor="middle" font-size="9.5" fill="#fff">★</text>`;
+      }
+    } else {
+      // Event hexagon pill
+      const pts = `${-hw + 12},${-hh} ${hw - 12},${-hh} ${hw},0 ${hw - 12},${hh} ${-hw + 12},${hh} ${-hw},0`;
+      svg += `<polygon points="${pts}" fill="#f3ebff" stroke="#6b46c1" stroke-width="${isSel ? 2.4 : 1.6}"/>`;
+      const ln = n.label.length > 17 ? n.label.slice(0, 16) + "…" : n.label;
+      svg += `<text x="0" y="3.5" text-anchor="middle" font-size="10" font-weight="700" fill="#553c9a">${ln}</text>`;
+    }
+    svg += `</g>`;
+  }
+
+  const selNode = state.netSelectedId ? SYS_NET.nodeMap.get(state.netSelectedId) : null;
+  const relCount = hl ? hl.hlNodes.size - 1 : 0;
+  const focusPill = selNode ? `<div class="net-focus-pill"><span>Foco: <strong>${selNode.code} · ${selNode.label}</strong> (${relCount} conectados)</span><button onclick="state.netSelectedId=null;renderNetworkStage();renderInspector();renderTopbar();" title="Limpiar selección">&times;</button></div>` : "";
+
+  const showMobBar = isCompact() && !!selNode;
+  const mobActionLabel = selNode ? (selNode.kind === "proc" ? "Abrir BPMN" : (selNode.kind === "data" || selNode.kind === "event") ? "Ver Matriz" : selNode.active ? "Abrir proceso" : "") : "";
+  const mobBarHtml = showMobBar ? `
+    <div class="mobile-node-bar visible" id="mobile-node-bar">
+      <div class="mobile-node-info">
+        <div class="mobile-node-title">${selNode.code} · ${selNode.label}</div>
+        <div class="mobile-node-sub">${netNodeKindName(selNode)} · ${relCount} nodos relacionados</div>
+      </div>
+      <div class="mobile-node-actions">
+        ${mobActionLabel ? `<button class="btn small" onclick="openNetNodeTarget('${selNode.id}')">${mobActionLabel}</button>` : ""}
+        <button class="btn ghost small" onclick="setDrawer('inspector')">Ver ficha</button>
+        <button class="drawer-close" style="width:28px;height:28px;font-size:16px;" onclick="state.netSelectedId=null;renderNetworkStage();renderInspector();renderTopbar();" aria-label="Limpiar">&times;</button>
+      </div>
+    </div>` : "";
+
+  $("stage").innerHTML = `<div class="net-viewport" id="net-viewport">
+    ${focusPill}
+    <div class="touch-hint">Toca un nodo · Arrastra · Pellizca</div>
+    <svg class="net-svg"><g id="net-world" transform="translate(${state.netPanX},${state.netPanY}) scale(${state.netZoom})">${svg}</g></svg>
+    <div class="bpmn-legend ${showMobBar ? "shifted" : ""}">
+      <span class="legend-item"><span class="legend-swatch" style="background:#0A444D;"></span>Macroproceso</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:#fff;border:1.5px solid #0E5A66;border-radius:99px;"></span>Proceso / Sub.</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:#F8EAF2;border:1.5px solid #A3366F;"></span>BD / Doc ★Clave</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:#f3ebff;border:1.5px solid #6b46c1;"></span>Evento</span>
+      <span class="legend-item" style="color:#94a3b8;"><span class="legend-line"></span>Jerarquía</span>
+      <span class="legend-item" style="color:#0A444D;"><span class="legend-line" style="border-top-style:dashed;"></span>Macro↔Macro</span>
+      <span class="legend-item" style="color:#0E5A66;"><span class="legend-line"></span>Proc↔Proc</span>
+      <span class="legend-item" style="color:#A3366F;"><span class="legend-line" style="border-top-style:dashed;"></span>Dato</span>
+    </div>
+    ${mobBarHtml}
+  </div>`;
+
+  const vp = $("net-viewport");
+  bindNetworkGestures(vp, visEdges, pairMap);
+}
+
+function bindNetworkGestures(vp, visEdges, pairMap) {
+  netGesture.pointers.clear(); netGesture.panStart = null; netGesture.pinchStart = null; netGesture.dragNodeId = null; netGesture.moved = false; netGesture.wasPinch = false;
+
+  vp.addEventListener("wheel", e => { e.preventDefault(); zoomNetAtPoint(state.netZoom * (e.deltaY < 0 ? 1.12 : 0.89), e.clientX, e.clientY); }, { passive: false });
+
+  vp.addEventListener("pointerdown", e => {
+    if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+    if (e.target.closest(".mobile-node-bar") || e.target.closest(".net-focus-pill")) return;
+    netGesture.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (netGesture.pointers.size === 1) {
+      netGesture.moved = false; netGesture.wasPinch = false; netGesture.pinchStart = null;
+      const nodeEl = e.target.closest(".net-node");
+      if (nodeEl) {
+        const nid = nodeEl.dataset.nnid;
+        const cur = NET_POS.get(nid);
+        netGesture.dragNodeId = nid;
+        netGesture.dragNodeStart = { x: e.clientX, y: e.clientY, nx: cur.x, ny: cur.y };
+        netGesture.panStart = null;
+      } else {
+        netGesture.dragNodeId = null;
+        netGesture.panStart = { x: e.clientX, y: e.clientY, panX: state.netPanX, panY: state.netPanY };
+      }
+    } else if (netGesture.pointers.size === 2) {
+      const pts = [...netGesture.pointers.values()], rect = vp.getBoundingClientRect();
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+      const midX = (pts[0].x + pts[1].x) / 2 - rect.left, midY = (pts[0].y + pts[1].y) / 2 - rect.top;
+      netGesture.wasPinch = true; netGesture.moved = true; netGesture.panStart = null; netGesture.dragNodeId = null;
+      netGesture.pinchStart = { dist, midX, midY, zoom: state.netZoom, panX: state.netPanX, panY: state.netPanY };
+    }
+  });
+
+  vp.addEventListener("pointermove", e => {
+    if (!netGesture.pointers.has(e.pointerId)) return;
+    netGesture.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (netGesture.pointers.size === 2 && netGesture.pinchStart) {
+      const pts = [...netGesture.pointers.values()], rect = vp.getBoundingClientRect();
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+      const curMidX = (pts[0].x + pts[1].x) / 2 - rect.left, curMidY = (pts[0].y + pts[1].y) / 2 - rect.top;
+      const ps = netGesture.pinchStart, newZoom = Math.max(0.32, Math.min(2.2, ps.zoom * (dist / ps.dist)));
+      const worldX = (ps.midX - ps.panX) / ps.zoom, worldY = (ps.midY - ps.panY) / ps.zoom;
+      state.netZoom = newZoom; state.netPanX = curMidX - worldX * newZoom; state.netPanY = curMidY - worldY * newZoom;
+      applyNetTransform(); return;
+    }
+
+    if (netGesture.pointers.size === 1 && netGesture.dragNodeId && netGesture.dragNodeStart) {
+      const dx = e.clientX - netGesture.dragNodeStart.x, dy = e.clientY - netGesture.dragNodeStart.y;
+      if (!netGesture.moved && Math.hypot(dx, dy) > 6) {
+        netGesture.moved = true;
+        try { vp.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+      if (netGesture.moved) {
+        const nid = netGesture.dragNodeId;
+        const nx = netGesture.dragNodeStart.nx + dx / state.netZoom;
+        const ny = netGesture.dragNodeStart.ny + dy / state.netZoom;
+        NET_POS.set(nid, { x: nx, y: ny });
+        const el = vp.querySelector(`[data-nnid="${nid}"]`);
+        if (el) { el.classList.add("dragging"); el.setAttribute("transform", `translate(${nx.toFixed(1)},${ny.toFixed(1)})`); }
+        updateConnectedEdgesDom(nid, visEdges, pairMap);
+      }
+      return;
+    }
+
+    if (netGesture.pointers.size === 1 && netGesture.panStart) {
+      const dx = e.clientX - netGesture.panStart.x, dy = e.clientY - netGesture.panStart.y;
+      if (!netGesture.moved && Math.hypot(dx, dy) > 6) {
+        netGesture.moved = true; vp.classList.add("panning");
+        try { vp.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+      if (netGesture.moved) {
+        state.netPanX = netGesture.panStart.panX + dx;
+        state.netPanY = netGesture.panStart.panY + dy;
+        applyNetTransform();
+      }
+    }
+  });
+
+  const endPointer = e => {
+    if (!netGesture.pointers.has(e.pointerId)) return;
+    netGesture.pointers.delete(e.pointerId);
+    if (netGesture.moved || netGesture.wasPinch) netGesture.suppressClickUntil = Date.now() + 260;
+    if (netGesture.dragNodeId) {
+      const el = vp.querySelector(`[data-nnid="${netGesture.dragNodeId}"]`);
+      if (el) el.classList.remove("dragging");
+    }
+    if (netGesture.pointers.size === 1) {
+      const [rem] = netGesture.pointers.values();
+      netGesture.pinchStart = null; netGesture.dragNodeId = null;
+      netGesture.panStart = { x: rem.x, y: rem.y, panX: state.netPanX, panY: state.netPanY };
+    } else if (netGesture.pointers.size === 0) {
+      netGesture.panStart = null; netGesture.pinchStart = null; netGesture.dragNodeId = null;
+      vp.classList.remove("panning");
+    }
+  };
+  vp.addEventListener("pointerup", endPointer);
+  vp.addEventListener("pointercancel", endPointer);
+
+  vp.querySelectorAll(".net-node").forEach(g => {
+    g.onclick = e => {
+      e.stopPropagation();
+      if (Date.now() < netGesture.suppressClickUntil) return;
+      const nid = g.dataset.nnid;
+      state.netSelectedId = (state.netSelectedId === nid) ? null : nid;
+      renderNetworkStage(); renderInspector(); renderTopbar();
+    };
+    g.ondblclick = e => {
+      e.stopPropagation();
+      openNetNodeTarget(g.dataset.nnid);
+    };
+  });
+  vp.onclick = e => {
+    if (Date.now() < netGesture.suppressClickUntil) return;
+    if (e.target.closest(".mobile-node-bar") || e.target.closest(".net-focus-pill")) return;
+    if (state.netSelectedId) { state.netSelectedId = null; renderNetworkStage(); renderInspector(); renderTopbar(); }
+  };
 }
 
 function renderImpactStage() {
@@ -2570,13 +3285,32 @@ function renderImpactStage() {
     if (e.toProc === f.id) { if (!up.has(e.fromProc)) up.set(e.fromProc, []); up.get(e.fromProc).push(e); }
     if (e.fromProc === f.id) { if (!dn.has(e.toProc)) dn.set(e.toProc, []); dn.get(e.toProc).push(e); }
   }
-  const col = (m, empty) => !m.size ? `<div style="text-align:center;color:var(--muted);padding:16px;">${empty}</div>` : [...m.entries()].map(([pid, rels]) => `<div class="impact-card" onclick="openImpact('${pid}')"><div class="impact-card-title">${pid} · ${PROCESSES[pid].name}</div><div class="impact-card-rel">${rels.map(r => `<span class="rel-chip ${r.kind}">${r.refName}</span>`).join("")}</div></div>`).join("");
-  $("stage").innerHTML = `<div class="stage-scroll"><div class="impact-wrap"><h1 class="impact-title">Mapa de Impacto · ${f.id} ${f.name}</h1><div class="impact-grid"><div class="impact-col"><div class="impact-col-hdr">AGUAS ARRIBA</div>${col(up, "Sin dependencias")}</div><div class="impact-focus"><div>${f.macro}</div><div class="impact-focus-name">${f.id} · ${f.name}</div><div>Foco</div><div style="margin-top:10px;"><button class="btn small" style="background:rgba(255,255,255,0.16);border-color:rgba(255,255,255,0.35);" onclick="openProcess('${f.id}',{fromLabel:'Mapa Global'})">Abrir BPMN →</button></div></div><div class="impact-col"><div class="impact-col-hdr">AGUAS ABAJO</div>${col(dn, "Sin impactados")}</div></div></div></div>`;
+  const col = (m, empty) => !m.size ? `<div style="text-align:center;color:var(--muted);padding:16px;">${empty}</div>` : [...m.entries()].map(([pid, rels]) => `<div class="impact-card" onclick="openImpact('${pid}',{view:'columns'})"><div class="impact-card-title">${pid} · ${PROCESSES[pid].name}</div><div class="impact-card-rel">${rels.map(r => `<span class="rel-chip ${r.kind}">${r.kind === "data" ? ICON.data : ICON.event}${r.refName}</span>`).join("")}</div></div>`).join("");
+  $("stage").innerHTML = `<div class="stage-scroll"><div class="impact-wrap"><h1 class="impact-title">Impacto 3 Columnas · ${f.id} ${f.name}</h1><div class="impact-grid"><div class="impact-col"><div class="impact-col-hdr">AGUAS ARRIBA</div>${col(up, "Sin dependencias")}</div><div class="impact-focus"><div>${f.macro}</div><div class="impact-focus-name">${f.id} · ${f.name}</div><div>Foco</div><div style="margin-top:10px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;"><button class="btn small" style="background:rgba(255,255,255,0.16);border-color:rgba(255,255,255,0.35);" onclick="openProcess('${f.id}',{fromLabel:'Impacto 3 Col.'})">Abrir BPMN →</button><button class="btn small" style="background:rgba(255,255,255,0.16);border-color:rgba(255,255,255,0.35);" onclick="openImpact('${f.id}',{view:'network',selectNetId:'proc:${f.id}'})">Ver en Red ${ICON.net}</button></div></div><div class="impact-col"><div class="impact-col-hdr">AGUAS ABAJO</div>${col(dn, "Sin impactados")}</div></div></div></div>`;
 }
 
 function renderCatalogStage() {
   const isD = state.catalogKind === "data", it = isD ? DATA_CATALOG[state.catalogId] : EVENT_CATALOG[state.catalogId], rows = (isD ? GRAPH_INDEX.dataUsage : GRAPH_INDEX.eventUsage)[state.catalogId] || [];
-  $("stage").innerHTML = `<div class="stage-scroll"><div class="crud-wrap"><div class="crud-hero"><div class="crud-icon ${isD ? "data" : ""}">${(isD ? ICON.data : ICON.event).replace(/width="14" height="14"/, 'width="22" height="22"')}</div><div><h1 class="crud-title">${it.name}</h1><span class="crud-id-pill ${isD ? "" : "event"}">${it.id}</span><p class="crud-desc">${it.desc}</p></div></div><div class="crud-table-card"><div class="crud-table-hdr">Matriz de impacto (${rows.length})</div><div class="table-scroll"><table class="crud-table"><thead><tr><th>Proceso</th><th>Paso</th><th>Rol</th><th>Operación</th><th>Navegar</th></tr></thead><tbody>${rows.map(r => `<tr><td><strong>${r.procId}</strong> · ${r.procName}</td><td>${r.nodeId} · ${r.nodeName}</td><td>${r.role}</td><td><span class="op-pill op-${r.op}">${r.op}</span></td><td><button class="link-btn" onclick="openProcess('${r.procId}',{nodeId:'${r.nodeId}',fromLabel:'Catálogo ${it.name}',jumpOrigin:{label:'Desde Catálogo',detail:'${r.op} ${it.name}'}})">Ir al paso →</button></td></tr>`).join("")}</tbody></table></div></div></div></div>`;
+  $("stage").innerHTML = `<div class="stage-scroll"><div class="crud-wrap"><div class="crud-hero"><div class="crud-icon ${isD ? "data" : ""}">${isD ? ICON.data : ICON.event}</div><div><h1 class="crud-title">${it.name}</h1><span class="crud-id-pill ${isD ? "" : "event"}">${it.id}</span><p class="crud-desc">${it.desc}</p></div></div><div class="crud-table-card"><div class="crud-table-hdr">Matriz de impacto (${rows.length})</div><div class="table-scroll"><table class="crud-table"><thead><tr><th>Proceso</th><th>Paso</th><th>Rol</th><th>Operación</th><th>Navegar</th></tr></thead><tbody>${rows.map(r => `<tr><td><strong>${r.procId}</strong> · ${r.procName}</td><td>${r.nodeId} · ${r.nodeName}</td><td>${r.role}</td><td><span class="op-pill op-${r.op}">${r.op}</span></td><td><button class="link-btn" onclick="openProcess('${r.procId}',{nodeId:'${r.nodeId}',fromLabel:'Catálogo ${it.name}',jumpOrigin:{label:'Desde Catálogo',detail:'${r.op} ${it.name}'}})">Ir al paso →</button></td></tr>`).join("")}</tbody></table></div></div></div></div>`;
+}
+
+function toggleNetNodeLayer(k, checked) {
+  state.netPreset = "personalizado";
+  state.netNodes[k] = checked;
+  if (state.netSelectedId && SYS_NET.nodeMap.get(state.netSelectedId)?.kind === k && !checked) state.netSelectedId = null;
+  renderAll();
+}
+function toggleNetEdgeLayer(k, checked) {
+  state.netPreset = "personalizado";
+  state.netEdges[k] = checked;
+  renderAll();
+}
+function focusNetNode(nid) {
+  const n = SYS_NET.nodeMap.get(nid);
+  if (!n) return;
+  if (!state.netNodes[n.kind]) { state.netNodes[n.kind] = true; state.netPreset = "personalizado"; }
+  state.netSelectedId = nid;
+  renderAll();
 }
 
 function renderInspector() {
@@ -2585,23 +3319,109 @@ function renderInspector() {
     const m = MACROPROCESSES.find(x => x.id === state.selectedMacro) || MACROPROCESSES[0];
     const unformalCard = !m.active ? `<div class="insp-card"><div class="insp-card-title">Nivel de madurez</div><span class="badge-status st-Diseno" style="margin-top:0;margin-bottom:8px;">Nivel 1 · Ad-hoc / Informal</span><div style="font-size:12.5px;line-height:1.45;">Este macroproceso ocurre hoy en la operación diaria, pero aún no cuenta con flujo estándar, roles formalizados ni registros trazables.</div></div>` : "";
     body.innerHTML = `<div><h2 class="insp-title">${m.id} · ${m.name}</h2><div class="insp-sub">${m.level} · ${m.badge}</div></div><div class="insp-card"><div class="insp-card-title">Alcance y situación actual</div><div>${m.desc}</div></div>${unformalCard}${m.diagrams.length ? `<div class="insp-card"><div class="insp-card-title">Procesos</div>${m.diagrams.map(pid => `<button class="jump-row" onclick="openProcess('${pid}')"><div><div class="jump-row-title">${pid} · ${PROCESSES[pid].name}</div><div class="jump-row-sub">${PROCESSES[pid].status}</div></div><span>→</span></button>`).join("")}</div>` : ""}`;
-    ftr.innerHTML = ""; return;
+    ftr.innerHTML = `<button class="btn wide" onclick="openImpact(state.impactFocus,{view:'network',selectNetId:'macro:${m.id}'})">Ver en Red Sistémica ${ICON.net}</button>`; return;
   }
+
+  if (state.mode === "impact" && state.impactView === "network") {
+    const { visNodes, visEdges } = getVisibleNetwork();
+    const sel = state.netSelectedId ? SYS_NET.nodeMap.get(state.netSelectedId) : null;
+    if (!sel) {
+      const cntNode = k => SYS_NET.nodes.filter(n => n.kind === k).length;
+      const cntEdge = k => SYS_NET.edges.filter(e => e.kind === k).length;
+      body.innerHTML = `
+        <div><h2 class="insp-title">Red Sistémica</h2><div class="insp-sub">Visión holística de nodos y arcos</div></div>
+        <div class="metric-trio">
+          <div class="metric-box"><div class="metric-val">${visNodes.length}</div><div class="metric-lbl">nodos</div></div>
+          <div class="metric-box"><div class="metric-val">${visEdges.length}</div><div class="metric-lbl">arcos</div></div>
+          <div class="metric-box"><div class="metric-val">${MACROPROCESSES.filter(m => !m.active).length}</div><div class="metric-lbl">informales</div></div>
+        </div>
+        <div class="insp-card">
+          <div class="insp-card-title">Cómo explorar</div>
+          <div style="font-size:12.5px;line-height:1.45;"><strong>Pincha cualquier nodo</strong> para resaltar todos sus arcos y nodos relacionados. <strong>Arrástralo</strong> para acomodar la red o haz <strong>doble clic</strong> para entrar al detalle.</div>
+        </div>
+        <div class="insp-card">
+          <div class="insp-card-title">Capas de Nodos</div>
+          <div class="layer-list">
+            <label class="layer-row"><span class="layer-row-left"><input type="checkbox" ${state.netNodes.macro ? "checked" : ""} onchange="toggleNetNodeLayer('macro',this.checked)"/>Macroprocesos</span><span class="layer-count">${cntNode("macro")}</span></label>
+            <label class="layer-row"><span class="layer-row-left"><input type="checkbox" ${state.netNodes.proc ? "checked" : ""} onchange="toggleNetNodeLayer('proc',this.checked)"/>Procesos y Subprocesos</span><span class="layer-count">${cntNode("proc")}</span></label>
+            <label class="layer-row"><span class="layer-row-left"><input type="checkbox" ${state.netNodes.data ? "checked" : ""} onchange="toggleNetNodeLayer('data',this.checked)"/>Bases de Datos y Docs</span><span class="layer-count">${cntNode("data")}</span></label>
+            <label class="layer-row"><span class="layer-row-left"><input type="checkbox" ${state.netNodes.event ? "checked" : ""} onchange="toggleNetNodeLayer('event',this.checked)"/>Eventos clave</span><span class="layer-count">${cntNode("event")}</span></label>
+          </div>
+        </div>
+        <div class="insp-card">
+          <div class="insp-card-title">Tipos de Arcos</div>
+          <div class="layer-list">
+            <label class="layer-row"><span class="layer-row-left"><input type="checkbox" ${state.netEdges.hierarchy ? "checked" : ""} onchange="toggleNetEdgeLayer('hierarchy',this.checked)"/>Jerarquía (Macro→Proc→Sub)</span><span class="layer-count">${cntEdge("hierarchy")}</span></label>
+            <label class="layer-row"><span class="layer-row-left"><input type="checkbox" ${state.netEdges.macroDep ? "checked" : ""} onchange="toggleNetEdgeLayer('macroDep',this.checked)"/>Macroproceso ↔ Macroproceso</span><span class="layer-count">${cntEdge("macroDep")}</span></label>
+            <label class="layer-row"><span class="layer-row-left"><input type="checkbox" ${state.netEdges.procDep ? "checked" : ""} onchange="toggleNetEdgeLayer('procDep',this.checked)"/>Proceso ↔ Proceso / Sub.</span><span class="layer-count">${cntEdge("procDep")}</span></label>
+            <label class="layer-row"><span class="layer-row-left"><input type="checkbox" ${state.netEdges.dataFlow ? "checked" : ""} onchange="toggleNetEdgeLayer('dataFlow',this.checked)"/>Datos (Crea / Escribe / Lee)</span><span class="layer-count">${cntEdge("dataFlow")}</span></label>
+            <label class="layer-row"><span class="layer-row-left"><input type="checkbox" ${state.netEdges.eventFlow ? "checked" : ""} onchange="toggleNetEdgeLayer('eventFlow',this.checked)"/>Eventos (Emite / Escucha)</span><span class="layer-count">${cntEdge("eventFlow")}</span></label>
+          </div>
+        </div>`;
+      ftr.innerHTML = `<button class="btn ghost wide" onclick="state.impactView='columns';renderAll();">Cambiar a Impacto 3 Columnas ⇆</button>`;
+      return;
+    }
+
+    // Nodo seleccionado en Red Sistémica
+    const inc = visEdges.filter(e => e.to === sel.id && e.kind !== "hierarchy");
+    const out = visEdges.filter(e => e.from === sel.id && e.kind !== "hierarchy");
+    const hier = visEdges.filter(e => (e.from === sel.id || e.to === sel.id) && e.kind === "hierarchy");
+    const edgeRow = (e, dir) => {
+      const otherId = dir === "in" ? e.from : e.to;
+      const other = SYS_NET.nodeMap.get(otherId);
+      const tag = e.kind === "hierarchy" ? (e.from === sel.id ? "Contiene" : "Pertenece a") : (e.label || e.kind);
+      return `<button class="jump-row" onclick="focusNetNode('${otherId}')"><div><div class="jump-row-title">${other.code} · ${other.label}</div><div class="jump-row-sub">${tag}${e.detail ? " · " + e.detail.slice(0, 42) : ""}</div></div><span>→</span></button>`;
+    };
+
+    body.innerHTML = `
+      <div>
+        <h2 class="insp-title">${sel.code} · ${sel.label}</h2>
+        <div class="insp-sub">${netNodeKindName(sel)}</div>
+        ${sel.status ? `<span class="badge-status ${statusBadgeClass(sel.status)}">${sel.status}</span>` : ""}
+        ${sel.kind === "macro" && !sel.active ? `<span class="badge-status st-Diseno">Nivel 1 · Ad-hoc / Informal</span>` : ""}
+      </div>
+      <div class="metric-trio">
+        <div class="metric-box"><div class="metric-val">${inc.length}</div><div class="metric-lbl">entrantes</div></div>
+        <div class="metric-box"><div class="metric-val">${out.length}</div><div class="metric-lbl">salientes</div></div>
+        <div class="metric-box"><div class="metric-val">${hier.length}</div><div class="metric-lbl">jerarquía</div></div>
+      </div>
+      <div class="insp-card"><div class="insp-card-title">Descripción</div><div style="font-size:12.5px;line-height:1.45;">${sel.desc || ""}</div></div>
+      ${hier.length ? `<div class="insp-card"><div class="insp-card-title">Jerarquía (${hier.length})</div>${hier.map(e => edgeRow(e, e.from === sel.id ? "out" : "in")).join("")}</div>` : ""}
+      ${inc.length ? `<div class="insp-card"><div class="insp-card-title">Recibe / Depende de (${inc.length})</div>${inc.map(e => edgeRow(e, "in")).join("")}</div>` : ""}
+      ${out.length ? `<div class="insp-card"><div class="insp-card-title">Alimenta / Impacta a (${out.length})</div>${out.map(e => edgeRow(e, "out")).join("")}</div>` : ""}
+      ${!inc.length && !out.length && !hier.length ? `<div class="insp-card"><div class="insp-card-title">Aislamiento detectado</div><div style="font-size:12.5px;line-height:1.45;">Este nodo no presenta arcos formalizados en las capas visibles. En diagnóstico consultivo esto evidencia desconexión operativa o falta de levantamiento.</div></div>` : ""}`;
+
+    let ftrHtml = "";
+    if (sel.kind === "proc") {
+      ftrHtml += `<button class="btn wide" onclick="openProcess('${sel.rawId}',{fromLabel:'Red Sistémica'})">Abrir diagrama BPMN →</button>`;
+      if (!sel.isParent) ftrHtml += `<button class="btn ghost wide" onclick="openImpact('${sel.rawId}',{view:'columns'})">Ver en Impacto 3 Columnas ⇆</button>`;
+    } else if (sel.kind === "data" || sel.kind === "event") {
+      ftrHtml += `<button class="btn wide" onclick="openCatalog('${sel.kind}','${sel.rawId}','Red Sistémica')">Abrir Matriz CRUD →</button>`;
+    } else if (sel.kind === "macro" && sel.active) {
+      ftrHtml += `<button class="btn wide" onclick="openNetNodeTarget('${sel.id}')">Abrir proceso principal →</button>`;
+    }
+    ftrHtml += `<button class="btn ghost wide" onclick="state.netSelectedId=null;renderNetworkStage();renderInspector();renderTopbar();">Limpiar foco de red</button>`;
+    ftr.innerHTML = ftrHtml;
+    return;
+  }
+
   if (state.mode === "impact") {
     const f = PROCESSES[state.impactFocus], up = new Set(GRAPH_INDEX.edges.filter(e => e.toProc === f.id).map(e => e.fromProc)).size, dn = new Set(GRAPH_INDEX.edges.filter(e => e.fromProc === f.id).map(e => e.toProc)).size;
     body.innerHTML = `<div><h2 class="insp-title">Resumen de impacto</h2><div class="insp-sub">${f.id} · ${f.name}</div></div><div class="metric-pair"><div class="metric-box"><div class="metric-val">${up}</div><div class="metric-lbl">dependencias</div></div><div class="metric-box"><div class="metric-val">${dn}</div><div class="metric-lbl">impactados</div></div></div><div class="insp-card"><div class="insp-card-title">Capas</div><label class="toggle-label" style="display:flex;margin-bottom:6px;"><input type="checkbox" ${state.impactLayers.data ? "checked" : ""} onchange="state.impactLayers.data=this.checked;renderImpactStage();"/>Datos</label><label class="toggle-label" style="display:flex;"><input type="checkbox" ${state.impactLayers.event ? "checked" : ""} onchange="state.impactLayers.event=this.checked;renderImpactStage();"/>Eventos</label></div>`;
-    ftr.innerHTML = `<button class="btn wide" onclick="openProcess('${f.id}',{fromLabel:'Mapa Global'})">Abrir diagrama BPMN →</button>`; return;
+    ftr.innerHTML = `<button class="btn wide" onclick="openProcess('${f.id}',{fromLabel:'Mapa Global'})">Abrir diagrama BPMN →</button><button class="btn ghost wide" onclick="openImpact('${f.id}',{view:'network',selectNetId:'proc:${f.id}'})">Ver en Red Sistémica ${ICON.net}</button>`; return;
   }
+
   if (state.mode === "catalog") {
     const isD = state.catalogKind === "data", it = isD ? DATA_CATALOG[state.catalogId] : EVENT_CATALOG[state.catalogId], rows = (isD ? GRAPH_INDEX.dataUsage : GRAPH_INDEX.eventUsage)[state.catalogId] || [];
     body.innerHTML = `<div><h2 class="insp-title">Detalle canónico</h2><div class="insp-sub">${it.id}</div></div>${isD ? `<div class="insp-card"><div class="insp-card-title">Dueño</div><div><strong>${it.owner}</strong></div></div><div class="insp-card"><div class="insp-card-title">Sistema fuente</div><div><strong>${it.system}</strong></div></div>` : ""}`;
-    ftr.innerHTML = `<button class="btn wide" onclick="openImpact('${rows[0]?.procId || firstExecProc}')">Ver en Mapa de Impacto</button>`; return;
+    ftr.innerHTML = `<button class="btn wide" onclick="openImpact('${rows[0]?.procId || firstExecProc}',{view:'network',selectNetId:'${state.catalogKind}:${state.catalogId}'})">Ver en Red Sistémica ${ICON.net}</button><button class="btn ghost wide" onclick="openImpact('${rows[0]?.procId || firstExecProc}',{view:'columns'})">Ver en Impacto 3 Columnas</button>`; return;
   }
+
   const proc = PROCESSES[state.procId], node = state.selectedNodeId ? proc.nodes.find(n => n.id === state.selectedNodeId) : null;
   if (!node) {
     const qs = OPEN_QUESTIONS[proc.group] || [];
     body.innerHTML = `<div><h2 class="insp-title">${proc.id} · ${proc.name}</h2><div class="insp-sub">${proc.macro} · ${proc.subcodes}</div><span class="badge-status ${statusBadgeClass(proc.status)}">${proc.status}</span></div><div class="insp-card"><div class="insp-card-title">Resumen</div><div>${proc.summary}</div></div>${qs.length ? `<div class="insp-card"><div class="insp-card-title">Preguntas abiertas (${qs.length})</div><ol class="q-list">${qs.map(q => `<li>${q}</li>`).join("")}</ol></div>` : ""}`;
-    ftr.innerHTML = `<button class="btn ghost wide" onclick="openProcedureModal('${proc.id}')">Ver procedimiento en texto</button>`; return;
+    ftr.innerHTML = `<button class="btn ghost wide" onclick="openImpact('${proc.isParent ? firstExecProc : proc.id}',{view:'network',selectNetId:'proc:${proc.id}'})">Ver en Red Sistémica ${ICON.net}</button><button class="btn ghost wide" onclick="openProcedureModal('${proc.id}')">Ver procedimiento en texto</button>`; return;
   }
   const jumps = [];
   for (const d of (node.data || [])) for (const m of (GRAPH_INDEX.dataUsage[d.id] || []).filter(x => x.procId !== proc.id).slice(0, 3)) jumps.push({ procId: m.procId, nodeId: m.nodeId, title: `${m.procId} · ${m.nodeName}`, sub: `${m.op} ${DATA_CATALOG[d.id].name}` });
@@ -2621,12 +3441,13 @@ $("global-search").oninput = e => {
   if (!q) { dd.classList.remove("open"); return; }
   const acts = []; let html = "";
   const add = (title, sub, fn) => { const i = acts.length; acts.push(fn); html += `<div class="search-item" data-i="${i}"><div><div class="search-item-title">${title}</div><div class="search-item-sub">${sub}</div></div><span>↵</span></div>`; };
+  for (const m of MACROPROCESSES) if (`${m.id} ${m.name}`.toLowerCase().includes(q)) add(`${ICON.macro} ${m.id} · ${m.name}`, `Macroproceso · ${m.badge}`, () => openImpact(state.impactFocus, { view: "network", selectNetId: `macro:${m.id}` }));
   for (const p of Object.values(PROCESSES)) {
     if (`${p.id} ${p.name}`.toLowerCase().includes(q)) add(`${p.id} · ${p.name}`, p.macro, () => openProcess(p.id));
     if (!p.isParent) for (const n of p.nodes) if (`${n.id} ${n.name} ${n.tx || ""} ${n.lane} ${n.system || ""}`.toLowerCase().includes(q)) add(`${n.id} · ${n.name}`, `${p.id} · ${n.lane}${n.system ? " · " + n.system : ""}`, () => openProcess(p.id, { nodeId: n.id }));
   }
-  for (const d of Object.values(DATA_CATALOG)) if (`${d.id} ${d.name} ${d.system || ""}`.toLowerCase().includes(q)) add(`Dato · ${d.name}`, d.id, () => openCatalog("data", d.id));
-  for (const ev of Object.values(EVENT_CATALOG)) if (`${ev.id} ${ev.name}`.toLowerCase().includes(q)) add(`Evento · ${ev.name}`, "Evento", () => openCatalog("event", ev.id));
+  for (const d of Object.values(DATA_CATALOG)) if (`${d.id} ${d.name} ${d.system || ""}`.toLowerCase().includes(q)) add(`${ICON.data} ${d.name}`, d.id, () => openCatalog("data", d.id));
+  for (const ev of Object.values(EVENT_CATALOG)) if (`${ev.id} ${ev.name}`.toLowerCase().includes(q)) add(`${ICON.event} ${ev.name}`, "Evento", () => openCatalog("event", ev.id));
   dd.innerHTML = html || `<div class="search-empty">Sin resultados</div>`; dd.classList.add("open");
   dd.querySelectorAll(".search-item").forEach(el => el.onclick = () => {
     dd.classList.remove("open"); $("global-search").value = ""; $("search-wrap").classList.remove("mobile-open");
@@ -2651,7 +3472,12 @@ $("btn-toggle-search").onclick = () => {
 };
 
 $("brand-home").onclick = () => { state.mode = "nivel0"; state.historyStack = []; closeDrawers(); renderAll(); };
-$("btn-global-map").onclick = () => openImpact(state.mode === "bpmn" && !PROCESSES[state.procId]?.isParent ? state.procId : state.impactFocus);
+$("btn-global-map").onclick = () => {
+  const curProc = state.mode === "bpmn" ? state.procId : null;
+  openImpact(curProc && !PROCESSES[curProc]?.isParent ? curProc : state.impactFocus, {
+    selectNetId: curProc ? `proc:${curProc}` : state.netSelectedId
+  });
+};
 document.querySelectorAll("#view-selector button").forEach(b => b.onclick = () => { state.viewMode = b.dataset.view; state.selectedNodeId = null; renderAll(); setTimeout(fitCanvas, 50); });
 document.querySelectorAll(".sidebar-tab").forEach(t => t.onclick = () => { state.sidebarTab = t.dataset.stab; renderSidebar(); });
 
@@ -2661,6 +3487,7 @@ window.addEventListener("resize", () => {
   resizeTimer = setTimeout(() => {
     if (!isCompact() && state.drawer) closeDrawers();
     if (state.mode === "bpmn") { renderBpmnStage(); fitCanvas(); }
+    else if (state.mode === "impact" && state.impactView === "network") { renderNetworkStage(); fitNetwork(); }
   }, 150);
 });
 
