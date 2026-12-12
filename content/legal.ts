@@ -1,28 +1,20 @@
 /**
  * Datos del responsable y del tratamiento de datos personales.
  *
- * Alimenta /privacidad y la identificación del pie de página. Vive acá para
+ * Alimenta /privacidad. Vive acá para
  * que la política describa lo que el sitio realmente hace: si mañana se suma
  * un servicio externo que recibe datos, se agrega a `encargados` y la página
  * se actualiza sola.
  *
- * ──────────────────────────────────────────────────────────────────────────
- * PENDIENTE ANTES DE PUBLICAR
- * `rut` y `domicilio` están sin completar a propósito: son datos legales y no
- * corresponde inventarlos. Mientras tengan el valor PENDIENTE, la página los
- * muestra como un aviso visible en vez de disimularlos.
- * ──────────────────────────────────────────────────────────────────────────
+ * El responsable se identifica con nombre y correo de contacto, sin RUT ni
+ * domicilio: el sitio no vende ni cobra en línea, y publicar el domicilio de
+ * una persona natural tiene un costo. Si un abogado indica que hacen falta, se
+ * agregan acá y en la sección "Responsable" de la página.
  */
-
-/** Marca un dato que falta. La página lo destaca en vez de ocultarlo. */
-export const PENDIENTE = "PENDIENTE" as const;
 
 export const responsable = {
   nombre: "Jorge Rivera del Valle",
   nombreFantasia: "Procesos Claros",
-  rut: PENDIENTE,
-  domicilio: PENDIENTE,
-  comuna: PENDIENTE,
   pais: "Chile",
   email: "jorge@procesosclaros.cl",
 };

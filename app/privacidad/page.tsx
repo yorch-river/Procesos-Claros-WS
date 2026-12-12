@@ -3,7 +3,6 @@ import EncabezadoPagina from "@/components/EncabezadoPagina";
 import { pageMetadata } from "@/lib/seo";
 import { contenedor, rotulo, tituloSeccion } from "@/lib/estilos";
 import {
-  PENDIENTE,
   derechos,
   encargados,
   responsable,
@@ -18,31 +17,10 @@ export const metadata = pageMetadata({
   path: "/privacidad",
 });
 
-/**
- * Muestra un dato legal, o lo señala en rojo si todavía falta.
- *
- * Un hueco silencioso en una política de privacidad es peor que no tenerla:
- * aparenta cumplimiento sin darlo. Mientras el dato no esté, se ve.
- */
-function Dato({ valor }: { valor: string }) {
-  if (valor !== PENDIENTE) return <>{valor}</>;
-  return (
-    <mark className="bg-[#FFE8E0] px-1.5 font-mono text-[13px] font-semibold text-[#8A2B12]">
-      PENDIENTE DE COMPLETAR
-    </mark>
-  );
-}
-
 const claseParrafo = "mb-5 text-lg leading-relaxed text-tinta-suave";
 const claseSeccion = "mt-16 scroll-mt-28";
 
 export default function PrivacidadPage() {
-  const hayPendientes = [
-    responsable.rut,
-    responsable.domicilio,
-    responsable.comuna,
-  ].includes(PENDIENTE);
-
   return (
     <>
       <EncabezadoPagina
@@ -60,20 +38,6 @@ export default function PrivacidadPage() {
 
       <div className={`${contenedor} pb-20 pt-10 lg:pb-28`}>
         <div className="max-w-[760px]">
-          {hayPendientes && (
-            <aside className="mb-12 border-l-4 border-[#8A2B12] bg-[#FFF4F0] p-6">
-              <p className="mb-2 font-mono text-[13px] font-semibold text-[#8A2B12]">
-                BORRADOR · NO PUBLICAR ASÍ
-              </p>
-              <p className="text-lg leading-relaxed text-tinta-suave">
-                Faltan datos de identificación obligatorios. Complétalos en{" "}
-                <code className="font-mono text-[15px]">content/legal.ts</code>{" "}
-                antes de que esta página salga a producción, y haz revisar el
-                texto por un abogado.
-              </p>
-            </aside>
-          )}
-
           <section className={claseSeccion} id="responsable">
             <p className={`${rotulo} mb-5`}>01 / Quién trata tus datos</p>
             <h2 className={`${tituloSeccion} mb-7`}>Responsable</h2>
@@ -83,9 +47,6 @@ export default function PrivacidadPage() {
             </p>
             <ul className="border-t border-linea">
               {[
-                ["RUT", <Dato key="rut" valor={responsable.rut} />],
-                ["Domicilio", <Dato key="dom" valor={responsable.domicilio} />],
-                ["Comuna", <Dato key="com" valor={responsable.comuna} />],
                 ["País", responsable.pais],
                 [
                   "Correo de contacto",

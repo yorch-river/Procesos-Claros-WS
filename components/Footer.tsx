@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Mail, Linkedin } from "lucide-react";
 import { site } from "@/lib/site";
-import { PENDIENTE, responsable } from "@/content/legal";
 
 /**
  * Pie de página.
@@ -119,28 +118,9 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Identificación del prestador: la ley del consumidor exige saber
-            con quién se está contratando, no solo un nombre de fantasía. */}
         <div className="border-t border-[#3A3D42] pt-8 text-center text-sm text-[#8C9097]">
-          <p className="mb-1">
-            © {year} {site.name}. Consultoría Independiente para Pymes.
-          </p>
           <p>
-            {responsable.nombre} · RUT{" "}
-            {responsable.rut === PENDIENTE ? (
-              <span className="font-mono text-[#E8A48C]">[ RUT pendiente ]</span>
-            ) : (
-              responsable.rut
-            )}{" "}
-            ·{" "}
-            {responsable.domicilio === PENDIENTE ? (
-              <span className="font-mono text-[#E8A48C]">
-                [ domicilio pendiente ]
-              </span>
-            ) : (
-              `${responsable.domicilio}, ${responsable.comuna}`
-            )}
-            , {responsable.pais}
+            © {year} {site.name}. Consultoría Independiente para Pymes.
           </p>
         </div>
       </div>
