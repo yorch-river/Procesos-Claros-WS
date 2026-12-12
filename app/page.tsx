@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Check, X } from "lucide-react";
 import CtaFinal from "@/components/CtaFinal";
@@ -239,11 +240,47 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Mapa operativo: el resultado a la vista, justo después de los
+          servicios. No lleva número de servicio: es un ejemplo, no un paso. */}
+      <section className="border-t border-linea">
+        <div
+          className={`${contenedor} flex flex-wrap items-center gap-x-16 gap-y-10 py-20 lg:py-28`}
+        >
+          <div className="min-w-0 flex-[1_1_360px]">
+            <p className={`${rotulo} mb-5`}>03 / Demo</p>
+            <h2 className={`${tituloSeccion} mb-6`}>
+              Así se ve una empresa con procesos claros
+            </h2>
+            <p className="mb-8 max-w-[480px] text-lg text-gris-medio">
+              Un mapa vivo que conecta procesos, roles, sistemas y datos: dónde
+              están las brechas y qué se mueve antes de cambiar algo. Explóralo
+              con una distribuidora de ejemplo.
+            </p>
+            <Link href="/mapa-operativo" className={botonPrimario}>
+              Ver la demo <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+          <Link
+            href="/mapa-operativo"
+            className="block min-w-0 flex-[1.6_1_480px] border-2 border-tinta transition-colors hover:border-acento"
+          >
+            <Image
+              src="/images/demo-mapa-operativo.png"
+              alt="Vista de la demo: mapa de macroprocesos de una distribuidora, con el menú de procesos a la izquierda y la ficha de detalle a la derecha."
+              width={1440}
+              height={900}
+              sizes="(min-width: 1024px) 760px, 100vw"
+              className="w-full"
+            />
+          </Link>
+        </div>
+      </section>
+
       {/* Para quién */}
       <section className="flex flex-wrap border-t border-linea">
         <div className="flex flex-[1_1_420px] justify-end px-5 py-14 sm:px-8 lg:px-[72px] lg:py-24">
           <div className="w-full max-w-[520px]">
-            <p className={`${rotulo} mb-5`}>03 / Para quién</p>
+            <p className={`${rotulo} mb-5`}>04 / Para quién</p>
             <h2 className="mb-8 text-[clamp(1.5rem,2.4vw,2rem)] font-bold leading-tight tracking-[-0.015em]">
               Esto es para ti si:
             </h2>
@@ -281,7 +318,7 @@ export default function HomePage() {
       </section>
 
       <CtaFinal
-        rotulo="04 / Diagnóstico gratuito · Test en 15 min"
+        rotulo="05 / Diagnóstico gratuito · Test en 15 min"
         description="Empieza por el test de madurez: 20 preguntas que respondes con tu equipo y te dicen dónde está el desorden. Si quieres revisarlo conmigo, me envías tu resultado."
       />
     </>
