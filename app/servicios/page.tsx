@@ -126,10 +126,18 @@ export default function ServiciosPage() {
                     <p className="mb-6 text-lg leading-relaxed">
                       {servicio.result}
                     </p>
-                    <Link href="/contacto" className={enlaceSubrayado}>
-                      Consultar sobre este servicio{" "}
-                      <span aria-hidden="true">→</span>
-                    </Link>
+                    <div className="flex flex-wrap gap-x-8 gap-y-3">
+                      <Link href="/contacto" className={enlaceSubrayado}>
+                        Consultar sobre este servicio{" "}
+                        <span aria-hidden="true">→</span>
+                      </Link>
+                      {servicio.id === "sistematizacion" && (
+                        <Link href="/mapa-operativo" className={enlaceSubrayado}>
+                          Ver un mapa operativo de ejemplo{" "}
+                          <span aria-hidden="true">→</span>
+                        </Link>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>
