@@ -28,7 +28,7 @@ export const responsable = {
 };
 
 /** Última revisión del texto. Se muestra al pie de la política. */
-export const vigenciaPolitica = "16 de octubre de 2026";
+export const vigenciaPolitica = "12 de diciembre de 2026";
 
 export type Tratamiento = {
   id: string;
@@ -59,7 +59,7 @@ export const tratamientos: Tratamiento[] = [
     finalidad:
       "Responder tu consulta y, si corresponde, coordinar una sesión de diagnóstico.",
     baseLicitud:
-      "Tu consentimiento, que otorgas al enviar el formulario, y las gestiones previas a una eventual prestación de servicios.",
+      "Tu consentimiento, que otorgas al marcar la casilla de aceptación del formulario, y las gestiones previas a una eventual prestación de servicios.",
     conservacion:
       "24 meses desde el último contacto, salvo que pidas la supresión antes.",
   },
@@ -74,7 +74,7 @@ export const tratamientos: Tratamiento[] = [
     ],
     finalidad:
       "Entregarte el test, saber a qué tipo de empresa le resulta útil y escribirte si tengo algo pertinente que comentarte sobre tu resultado.",
-    baseLicitud: "Tu consentimiento, que otorgas al enviar el formulario.",
+    baseLicitud: "Tu consentimiento, que otorgas al marcar la casilla de aceptación del formulario.",
     conservacion:
       "24 meses desde la descarga, salvo que pidas la supresión antes.",
   },
