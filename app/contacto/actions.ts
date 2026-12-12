@@ -2,6 +2,7 @@
 
 import { campo, enviarAviso, esCorreoValido } from "@/lib/correo";
 import { site } from "@/lib/site";
+import { VALOR_CONSENTIMIENTO } from "@/components/CampoConsentimiento";
 
 export type ContactState = {
   status: "idle" | "success" | "error";
@@ -40,6 +41,15 @@ export async function enviarContacto(
     };
   }
 
+  // El navegador ya exige la casilla, pero eso se puede saltar: sin
+  // consentimiento expreso no se tratan los datos.
+  if (formData.get("consentimiento") !== VALOR_CONSENTIMIENTO) {
+    return {
+      status: "error",
+      message: "Para enviar el formulario necesito que aceptes el uso de tus datos.",
+    };
+  }
+
   if (!esCorreoValido(email)) {
     return {
       status: "error",
@@ -55,6 +65,7 @@ export async function enviarContacto(
       `Empresa: ${empresa}`,
       `Email:   ${email}`,
       `¿Tiene ERP?: ${tieneErp}`,
+      `Consentimiento: sí, ${new Date().toISOString()}`,
       "",
       "Mensaje:",
       mensaje,

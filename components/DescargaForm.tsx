@@ -1,5 +1,6 @@
 "use client";
 
+import CampoConsentimiento from "@/components/CampoConsentimiento";
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { solicitarDescarga, type DescargaState } from "@/app/recursos/actions";
@@ -124,12 +125,12 @@ export default function DescargaForm({ recurso }: { recurso: Recurso }) {
           <input id="descarga-sitio-web" name="sitio-web" type="text" tabIndex={-1} />
         </div>
 
-        <BotonEnviar />
+        <CampoConsentimiento
+          idPrefijo="descarga-"
+          finalidad="entregarme el test y escribirme si hay algo útil sobre mi resultado"
+        />
 
-        <p className="text-[13px] text-gris">
-          Te escribiré solo si tengo algo útil que contarte sobre tu resultado.
-          Tus datos no se comparten con nadie.
-        </p>
+        <BotonEnviar />
       </form>
     </div>
   );

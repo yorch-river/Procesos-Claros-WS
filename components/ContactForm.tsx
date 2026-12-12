@@ -1,5 +1,6 @@
 "use client";
 
+import CampoConsentimiento from "@/components/CampoConsentimiento";
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import CampoTieneErp from "@/components/CampoTieneErp";
@@ -145,12 +146,9 @@ export default function ContactForm() {
           <input id="sitio-web" name="sitio-web" type="text" tabIndex={-1} />
         </div>
 
-        <BotonEnviar />
+        <CampoConsentimiento finalidad="responder mi consulta y, si corresponde, coordinar una sesión de diagnóstico" />
 
-        <p className="text-center text-[13px] text-gris">
-          Tus datos están seguros y serán tratados con absoluta
-          confidencialidad.
-        </p>
+        <BotonEnviar />
       </form>
     </div>
   );

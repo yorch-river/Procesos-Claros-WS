@@ -72,6 +72,14 @@ export default function Footer() {
                   Sobre Mí
                 </Link>
               </li>
+              <li>
+                <Link
+                  href="/privacidad"
+                  className="transition-colors hover:text-acento-claro"
+                >
+                  Política de privacidad
+                </Link>
+              </li>
             </ul>
           </div>
 
